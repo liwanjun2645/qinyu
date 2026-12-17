@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" preserveAspectRatio="none" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+ <g id="flower" stroke="#5e7432" stroke-width="1.6">
+  <path d="M0 0q5 10 3 18m0 -5l7-5m-7 8-8-6"/>
+  <path fill="#fffefb" stroke="none" d="M-4-4C-9-16 6-17 5-6C16-11 18 4 8 3C15 12 1 15 0 7C-5 18-17 9-9 3C-20 2-14-11-4-4Z"/>
+  <circle fill="#ffc446" stroke="none" r="5"/>
+ </g>
+ <g id="tuft" stroke="#799747" stroke-width="2"><path d="M0 3l-3-5m9 5 1-9m4 9 4-4"/></g>
+</defs>
+<g fill="#fffdf7" opacity=".93">
+ <path d="M336 80C326 64 336 47 356 49Q367 25 390 33Q398-3 430 0C446-2 461 12 462 32Q482 38 478 49Q510 47 510 76Z" transform="translate(44 -9) scale(.83)"/>
+ <path d="M713 123Q708 95 738 95Q733 65 772 60Q769 27 800 23V123Z"/>
+ <path d="M90 157Q72 134 97 124Q104 100 126 107Q151 68 184 103Q219 77 244 116C258 109 285 115 283 140Q311 135 313 154Z"/>
+</g>
+<g stroke="#365575" stroke-width="2.2"><path d="M382 85q11-4 17 5q0-10 13-12m-55 22q7-5 13 2q1-8 8-9M666 36q10-4 13 4q6-7 14-4"/></g>
+<path d="M0 160Q276 156 800 159V300H0Z" fill="#79caec"/>
+<g stroke="#e9fffe" stroke-width="3"><path d="M170 175h53m6 0h8m505-5h28m-309 5h55M361 212h22m-45 0h9m216-12h72m-362-6h122m23 35h10m11 0h30m-317-9h91m40 15h46m-32-66h41"/></g>
+<g transform="translate(352 162) rotate(6)" stroke="#344865" stroke-width="2.2">
+ <path d="M-23 0Q-1 3 20 0L15 6H-19Z" fill="#ffd19c"/>
+ <path d="M1-41L-18-5L0-3Z" fill="#fffdf9"/><path d="M5-32L18-6L4-4Z" fill="#fff8e8"/><path d="M1-38v-7l9 2-9 3" fill="#ff8179"/>
+</g>
+<path d="M0 220Q177 202 331 243Q447 215 555 217Q673 213 800 177V300H0Z" fill="#bfda87"/>
+<path d="M0 248Q189 207 367 244Q483 227 602 221Q677 219 800 193V300H0Z" fill="#daeb9c"/>
+<path d="M218 270Q344 254 430 269T623 265Q722 246 800 265V300H183Z" fill="#cee68b"/>
+<use href="#flower" transform="translate(369 266) rotate(25) scale(1.5)"/>
+<use href="#flower" transform="translate(401 280) rotate(-8) scale(.8)"/>
+<use href="#flower" transform="translate(732 248) rotate(-16) scale(1.25)"/>
+<use href="#flower" transform="translate(765 232) rotate(10) scale(.9)"/>
+<use href="#flower" transform="translate(595 291) rotate(8) scale(1.25)"/>
+<use href="#flower" transform="translate(252 265) scale(.85)"/>
+<use href="#tuft" x="451" y="279"/><use href="#tuft" x="316" y="249"/><use href="#tuft" x="652" y="258"/><use href="#tuft" x="687" y="281"/><use href="#tuft" x="767" y="206"/><use href="#tuft" x="554" y="269"/>
+</svg>
