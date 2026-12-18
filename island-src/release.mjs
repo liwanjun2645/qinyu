@@ -11,7 +11,15 @@ const old = await readFile(join(dest,'index.html'),'utf8')
 const assets = html => [...html.matchAll(/(?:href|src)="\/(assets\/index-[\w-]+\.(?:js|css))"/g)].map(m=>m[1])
 assert(page.includes("connect-src 'none'") && assets(page).length===2)
 const files = (await readdir(build,{recursive:true, withFileTypes:true})).filter(f=>!f.isDirectory())
-const publicFile = /^(?:index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/
+const publicFile = /^(?:index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/
+async function bundles(dir,html){
+  const list=assets(html)
+  const main=await readFile(join(dir,list.find(f=>f.endsWith('.js'))),'utf8')
+  for(const [,file] of main.matchAll(/import\("\.\/(tengwang-[\w-]+\.js)"\)/g)){
+    list.push('assets/'+file)
+  }
+  return list
+}
 for(const f of files){
   const file=join(f.parentPath,f.name)
   const name=file.slice(build.length+1).replaceAll('\\','/')
@@ -20,10 +28,12 @@ for(const f of files){
     assert.doesNotMatch(await readFile(file,'utf8'),/\.chatgpt\.site|\/api\/|signin-with-chatgpt|sourceMappingURL=/)
   }
 }
-for(const name of assets(page))assert((await lstat(join(build,name))).isFile())
+const before=await bundles(dest,old),after=await bundles(build,page)
+assert(after.length===3,'Missing the lazy audio bundle')
+for(const name of after)assert((await lstat(join(build,name))).isFile())
 await cp(build,dest,{recursive:true})
 // Retire only bundles referenced by the previous generated page.
-for(const name of assets(old)){
-  if(!assets(page).includes(name))await unlink(join(dest,name)).catch(e=>{if(e.code!=='ENOENT')throw e})
+for(const name of before){
+  if(!after.includes(name))await unlink(join(dest,name)).catch(e=>{if(e.code!=='ENOENT')throw e})
 }
 console.log('Verified and copied', files.length,'files to qingyu-demo')

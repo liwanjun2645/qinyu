@@ -1,5 +1,5 @@
 <script setup>
-import {computed,ref,shallowRef} from 'vue'
+import {computed,ref,shallowRef,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {House,Images,BookHeart,Heart,CalendarDays,Camera,ChevronRight,ChevronLeft,Sun,Plus,PenLine,PawPrint,Search,X,Settings,Trash2,Download,Mail,RotateCcw,Star,Check,ImagePlus,CalendarHeart,NotebookPen,CalendarPlus} from 'lucide-vue-next'
 import {cnDate,week,photoUrl,types,states,moods,responses,units,tags,categories,dayDiff} from './model'
 import Welcome from './Welcome.vue'
@@ -10,6 +10,8 @@ import Album from './Album.vue'
 import Book from './Book.vue'
 import Cat from './Cat.vue'
 import Pets from './Pets.vue'
+import Study from './Study.vue'
+import {studyLocation,studyUrl,defaultPassage} from './verses'
 import {useIsland} from './useIsland'
 const {page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland()
 const nav=[['home','首页','首页',House],['diary','生活记录','记录',Images],['books','兴趣收藏','收藏',BookHeart],['story','我们的故事','我们',Heart],['calendar','纪念日历','日历',CalendarDays]]
@@ -57,9 +59,36 @@ function usePrint(file,caption,date){
   draft.value.text=caption
 }
 const eventsPast=computed(()=>events.value.filter(e=>!e.repeat&&e.date<todayKey.value))
+
+// Keep the same in-memory island (and any local photos) on both sides of the reader.
+const passage=shallowRef(studyLocation())
+let homeY=0
+function openStudy(){
+  homeY=window.scrollY
+  history.pushState({fromIsland:true},'',studyUrl(defaultPassage))
+  passage.value=defaultPassage
+}
+function choosePassage(p){
+  history.replaceState(history.state,'',studyUrl(p))
+  passage.value=p
+}
+function restoreLocation(){
+  passage.value=studyLocation()
+  if(!passage.value)nextTick(()=>window.scrollTo(0,homeY))
+}
+function leaveStudy(){
+  if(history.state?.fromIsland)history.back()
+  else{
+    choosePassage(null)
+    enter()
+  }
+}
+onMounted(()=>window.addEventListener('popstate',restoreLocation))
+onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
 </script>
 <template>
-<Welcome v-if="screen==='gift'" :letter="prefs.letter" :days="days" @enter="enter"/>
+<Study v-if="passage" :passage="passage" @choose="choosePassage" @leave="leaveStudy"/>
+<Welcome v-else-if="screen==='gift'" :letter="prefs.letter" :days="days" @enter="enter"/>
 <template v-else>
   <header class="topbar">
     <div class="wrap row">
@@ -87,6 +116,10 @@ const eventsPast=computed(()=>events.value.filter(e=>!e.repeat&&e.date<todayKey.
           <button v-if="daily" class="cat-reply" @click="mood()">{{response}} <PenLine :size="16"/></button>
         </section>
         <PhotoActions :photos="allPhotos" @make="make"/>
+        <button class="study-link" @click="openStudy">
+          <b>小鸡毛大学习</b>
+          <span>听王勃 · 滕王阁序与诗 <ChevronRight :size="15"/></span>
+        </button>
         <section class="panel latest">
           <div class="panel-heading"><h2><Images/>生活片段</h2><button @click="jump('diary')">全部记录<ChevronRight/></button></div>
           <Entry v-for="r in entries.slice(0,2)" :key="r.id" :r="r" compact @edit="edit" @preview="see"/>

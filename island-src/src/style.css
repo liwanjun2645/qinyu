@@ -63,7 +63,11 @@ main.wrap{padding:27px 0 66px}
 .panel-heading button:hover,.entry-date:hover,.paragraph:hover{color:var(--blue)}
 .panel-heading button svg{width:16px;height:16px}
 .mood-home{grid-column:2}
-.latest{grid-row:1 / span 5;grid-column:1}
+.latest{grid-row:1 / span 6;grid-column:1}
+.study-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:98px;aspect-ratio:3.55;width:100%;padding:0 5%;border-radius:18px;overflow:hidden;border:1px solid #b4bcc6;box-shadow:0 3px #c8dfee78;background:linear-gradient(95deg,#fffbf1a8,transparent 52%),url(/art/tengwang.webp) right center/cover no-repeat;color:#253955}
+.study-link b{font:400 clamp(23px,2vw,29px)/1.22 Verse,serif}
+.study-link span{display:flex;align-items:center;gap:4px;font-size:.8rem;letter-spacing:.025em}
+@media(max-width:760px){.study-link{border-radius:16px;aspect-ratio:3.25;min-height:88px}.study-link b{font-size:clamp(22px,6.3vw,31px)}}
 .dashboard .entry+.entry,.following .book+.book{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .moods{display:flex;justify-content:space-between;gap:4px}
 .moods button{display:grid;place-items:center;gap:7px;flex:1;padding:5px 1px 8px;border-radius:16px;font-size:.91rem;color:#536880}

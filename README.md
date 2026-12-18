@@ -1,6 +1,16 @@
 # 晴屿 · Her Little Island
 
-[打开晴屿](https://lwjcyy.pages.dev/) · V1.1
+[打开晴屿](https://lwjcyy.pages.dev/) · V1.2
+
+## 小鸡毛大学习
+
+[从头听](https://lwjcyy.pages.dev/?study=1) · [落霞秋水](https://lwjcyy.pages.dev/?study=sunset) · [青云之志](https://lwjcyy.pages.dev/?study=resolve) · [滕王阁诗](https://lwjcyy.pages.dev/?study=poem)
+
+首页的江景图可进入赏听页。点播放键，依次欣赏王勃《滕王阁序》的三段和《滕王阁诗》全诗。点任一句从这里听，点右上角「译文」看这一联的意思。底部可以循环当前选段、切换段落、调整倍速。返回晴屿会停止播放，并保留当前页面里写下的内容。
+
+朗诵及配乐剪自项目提供的视频，时长约 1 分 55 秒。打开赏听页才载入音频。无需麦克风权限。视频原片未包含在仓库中。音视频素材的再利用请先确认相应权利。
+
+## 照片与回忆
 
 在首页点「照片拼图」或「回忆卡片」，点画布下方的按钮可换成自己的照片。拖动照片调整取景，双指缩放。在「记录 → 照片」或「我们 → 情侣相册」点「多选」，按选取顺序放进作品。点「生成图片」，可下载长边 2048 像素的 JPG。手机浏览器不支持下载时可尝试长按成图保存。
 
@@ -15,6 +25,7 @@
 ## 维护
 
 - `island-src/` 包含 Vue 源码、静态素材、依赖锁文件和测试。样例图片来源与字体许可在 public 目录的对应子目录中。
+- `island-src/media/tengwang.mp3` 是剪辑后的原声。更换音频时同步调整 `src/verses.js` 中的起点、总时长与逐句时间。朗诵字体为 Ma Shan Zheng 和 Noto Serif CJK SC 的选字子集。
 - `qingyu-demo/` 是 Cloudflare Pages 直接发布的静态文件夹。部署设置沿用此目录，生产分支为 main。
 - 使用 Node.js 22.14+ 或 24 及 npm。首次进入 island-src 执行 `npm ci`。平时用 `npm run dev` 启动开发服务。
 - 在 island-src 执行 `npm run release`。它会测试、构建并校验公开文件，再同步到 qingyu-demo。检查 Git 差异后将源码和生成文件一起提交。发布前请在构建版检查手机布局、真机保存和分享兼容性。
