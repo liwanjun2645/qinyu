@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 466" fill="none" stroke="#201e23" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5">
+<defs>
+ <pattern id="stripe" width="66" height="66" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="16" height="66" fill="#76a9e5" stroke="none"/><rect x="33" width="16" height="66" fill="#fa8881" stroke="none"/></pattern>
+ <g id="spark" stroke-width="2.8" stroke="#344465" fill="#ffda76"><path d="M0-20 Q3-4 15 0 Q3 4 0 20 Q-2 5-15 0 Q-3-4 0-20Z"/></g>
+ <g id="heart" fill="#ff8582" stroke="#452c39" stroke-width="3.4"><path d="M0 19C-6 15-25 2-22-10C-20-20-5-21 0-9C4-21 18-21 21-10C25 1 9 14 0 19Z"/><path d="M-16-9Q-15-13-11-12" stroke="#fff6ed" stroke-width="4"/></g>
+</defs>
+<use href="#spark" x="57" y="130"/><use href="#spark" x="524" y="102" transform="rotate(9 524 102)"/><use href="#spark" transform="translate(553 134) scale(.56)"/>
+<g transform="rotate(-4 300 255)">
+<!-- The little golden pup leans over her friend. -->
+<g transform="rotate(9 375 101)">
+<path d="M330 83 L319 140 Q307 153 314 193 L450 195 Q455 167 438 130 L425 97Z" fill="#f2d39f" stroke="none"/>
+<path d="M325 138 Q309 156 316 178 M433 116 Q451 136 452 175"/>
+<path d="M323 136 Q375 156 432 126" stroke="#ed6864" stroke-width="7"/>
+<path fill="#f3d5a9" d="M319 101C319 85 328 63 347 56C365 48 385 46 405 53C434 61 453 79 464 98C476 120 464 129 453 129C440 129 435 120 434 108C431 129 405 139 379 139C352 139 328 137 320 121C305 130 285 121 287 104Q290 81 317 65Q327 59 341 59"/>
+<path fill="#f3d5a9" stroke="none" d="M326 67L350 60L356 79L323 111L309 94Z"/>
+<path d="M432 109Q431 101 433 93M322 116Q317 108 319 101"/>
+<g transform="rotate(4 374 100)">
+ <path d="M350 92Q354 87 358 92M388 91Q391 87 395 91" stroke-width="5"/>
+ <path fill="#16151b" stroke="none" d="M366 94Q366 90 373 90 Q380 90 379 94Q379 99 372 100Q366 99 366 94Z"/>
+ <path d="M373 98L373 104M359 102C359 111 372 111 373 103C375 111 389 111 389 102" stroke-width="4.6"/>
+</g>
+</g>
+<!-- Maltese. The pale fill has an intentionally interrupted contour. -->
+<g transform="rotate(-8 218 114)">
+<path fill="#fffefa" stroke="none" d="M149 178Q145 163 153 144Q151 131 155 114Q150 108 155 91Q123 88 124 60Q132 24 159 39L178 50Q219 35 255 56Q295 22 309 53Q320 90 278 94Q288 113 273 145L274 180Z"/>
+<path d="M152 155q-4-6 0-14m1-8q-4-4-1-14m0-8q-4-8 3-15M147 89Q135 89 127 76Q119 63 127 48C133 35 146 31 157 39Q165 43 169 51M180 51q4-8 11-5q4-5 11-2m9 0q4-6 10-2q10-2 13 3m7 1q7-2 12 5M261 53Q270 42 281 40Q305 37 309 58Q315 82 285 90M280 98q6 5 2 12m0 10q4 9-3 15m-1 9q6 10-1 16"/>
+<g transform="translate(216 96)">
+ <circle cx="-22" cy="-4" r="4.5" fill="#16151b" stroke="none"/><circle cx="21" cy="-5" r="4.5" fill="#16151b" stroke="none"/>
+ <path d="M-8-3Q-7-10 0-9Q10-9 8-3Q7 2 1 3Q-6 3-8-3Z" stroke="none" fill="#16151b"/>
+ <path d="M-11 13Q-11 37 1 36Q13 35 12 12L0 9Z" fill="#e24d58" stroke-width="4.6"/>
+ <path d="M0 1L1 9M-19 8C-19 16-5 20 1 9C7 20 20 15 20 7" fill="#fffefa" stroke-width="5"/>
+</g>
+</g>
+<use href="#heart" transform="translate(326 31) scale(.78) rotate(13)"/>
+<!-- Airmail stationery -->
+<g stroke="#25334b">
+<rect x="79" y="165" width="438" height="268" rx="17" fill="#5b83ac" opacity=".22" stroke="none"/>
+<rect x="82" y="154" width="436" height="268" rx="16" fill="#fffaf0" stroke-width="4"/>
+<rect x="86" y="158" width="428" height="260" rx="12" fill="url(#stripe)" stroke="none"/>
+<rect x="98" y="171" width="404" height="233" rx="5" fill="#fff4dd" stroke="none"/>
+<path d="M93 405L266 260Q297 236 329 259L508 406" fill="#fffdfa" stroke-width="3.4"/>
+<path d="M89 173L277 325Q301 344 330 320L511 169" fill="#c89569" opacity=".16" stroke="none"/>
+<path d="M88 166L276 312Q299 333 323 313L511 166" fill="#fffdf6" stroke-width="3.6"/>
+<path d="M106 167L496 167" stroke="#fffcf1" stroke-width="3.3"/>
+<!-- heart seal -->
+<path d="M297 348C275 331 245 310 248 286C251 260 281 253 300 280C315 254 350 258 352 283C355 305 332 326 306 347Q302 351 297 348Z" stroke-width="4" fill="#ff8683"/>
+<path d="M260 288Q260 276 273 275" stroke="#ffdfd5" stroke-width="6"/>
+<path d="M292 336Q302 345 306 339L324 323" stroke="#f26b6a" stroke-width="4"/>
+<g transform="rotate(11 442 215)">
+ <rect x="414" y="181" width="63" height="73" rx="2" fill="white" stroke-dasharray="4 5" stroke-width="2.4"/>
+ <path d="M420 188h51v59h-51z" stroke="none" fill="#a4d8ff"/>
+ <circle cx="456" cy="203" r="7" stroke="none" fill="#ffe777"/>
+ <path d="M420 239q24-16 51-3v11h-51Z" stroke="none" fill="#afd783"/>
+ <path d="M430 221l2-16 11 8q5-3 11 0l8-9 3 19q1 15-17 15t-18-17Z" fill="#fffefa" stroke-width="2.2"/>
+ <path d="M440 223v1m15-1v1m-10 3q2 3 4 0" stroke-width="2.8"/>
+</g>
+<g stroke-width="2.4" opacity=".73"><circle cx="403" cy="234" r="20"/><path d="M385 227q-8-6-18-2t-16 1m35 9q-9-6-19-2t-16 1m37 10q-10-6-20-2t-16 1"/><path d="M402 241q-18-16 0-11q15-6 0 11Z" fill="#25334b"/></g>
+<g transform="rotate(-20 159 374)" stroke-width="3.2">
+<path d="M145 390Q154 373 151 344M149 382Q154 367 183 362"/>
+<path d="M147 381Q124 380 124 358Q147 358 147 381ZM149 383Q167 368 178 384Q167 395 149 383Z" fill="#9dca8b"/>
+<path d="M147 325c-1-20 19-17 15 0c16-11 24 10 6 13c16 12-1 27-11 9c-7 18-25 10-15-6c-21 2-18-21 5-16Z" fill="white"/>
+<circle cx="154" cy="335" r="7.8" fill="#ffd16b"/>
+<path d="M179 355c-9-14 7-17 8-7c7-11 16 0 8 5c13 3 3 16-4 9c0 11-14 10-12-1c-11 4-13-8 0-6Z" fill="#fff"/><circle cx="186" cy="356" r="4" fill="#ffcf5e"/>
+</g>
+</g>
+<!-- Paws hold the letter. -->
+<g stroke-width="5">
+<path d="M153 145Q143 146 144 161Q140 170 148 176Q154 186 167 181Q181 183 187 169Q193 151 181 147" fill="#fffefa"/>
+<path d="M245 144Q229 153 235 173Q239 183 250 182Q258 187 268 179Q283 174 278 154Q277 148 270 145" fill="#fffefa"/>
+<path d="M337 146C323 152 321 180 343 182C363 184 370 154 357 147M416 144C399 150 401 181 421 181C441 181 446 153 432 146" fill="#f3d5a9"/>
+</g>
+</g>
+<g stroke="#fffef9" stroke-width="8"><path d="M76 55l23 18M103 36l11 21M66 91l18 2"/></g>
+<g stroke="#374663" stroke-width="4.6"><path d="M486 61q13-9 14-16M477 50l6-16"/></g>
+<use href="#spark" transform="translate(53 335) scale(.8)"/><use href="#spark" transform="translate(549 357) scale(.78)"/><use href="#spark" transform="translate(31 368) scale(.42)"/>
+</svg>

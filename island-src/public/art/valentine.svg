@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 255" fill="none" stroke="#211e23" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.3">
+ <defs>
+  <g id="sweet">
+   <path fill="#ff8580" d="M0 20Q-27 3-22-10C-18-22-3-19 0-10C6-22 21-20 23-9Q24 4 0 20Z"/>
+   <path d="M-16-7Q-15-12-11-11" stroke="#ffe3d9" stroke-width="3"/>
+  </g>
+ </defs>
+ <g stroke-width="3.8"><use href="#sweet" transform="translate(75 71) rotate(-18) scale(.78)"/><use href="#sweet" transform="translate(102 32) rotate(6) scale(.56)"/><use href="#sweet" transform="translate(327 38) rotate(17) scale(.86)"/></g>
+ <ellipse cx="217" cy="229" rx="140" ry="11" fill="#906f57" stroke="none" opacity=".15"/>
+ <!-- A golden pup reaching around the little white pup. -->
+ <path fill="#f3d5a9" d="M248 105Q273 95 295 119Q330 164 331 207C346 213 365 213 378 192Q385 222 336 222Q334 231 296 228L195 222L182 115Z"/>
+ <path d="M297 191Q276 188 269 204Q263 222 281 227H298" fill="#f3d5a9"/>
+ <path d="M220 118Q245 156 295 127" stroke="#ee6866" stroke-width="7"/>
+ <g transform="translate(244 79) rotate(16)">
+  <path fill="#f3d5a9" d="M-66 6Q-81 22-91 8C-107-13-61-55-5-55C54-57 89-22 97 1C105 33 70 35 65 12Q61 45 0 46Q-56 45-66 15"/>
+  <path d="M66 15Q63 7 65-3M-65 15L-65 7"/>
+  <g transform="translate(0 -12) rotate(-5)">
+    <path d="M-24-3q4-6 8 0M15-4q4-6 8-1" stroke-width="5"/>
+    <path fill="#211e23" stroke="none" d="M-8-3Q-8-8 0-8Q8-8 8-3Q8 2 0 3Q-8 1-8-3Z"/>
+    <path d="M0 0v8M-16 6C-16 15-1 16 0 7C1 15 16 16 16 6" stroke-width="4.6"/>
+  </g>
+ </g>
+ <path fill="#fffefa" stroke="none" d="M111 158Q84 155 85 125Q89 97 121 113Q156 89 189 103Q220 66 238 97Q252 124 211 137Q225 191 211 224L113 224Q77 236 56 221Q82 216 102 190Z"/>
+ <path d="M106 159Q78 151 86 126Q93 102 120 112m7-2q3-7 11-6q5-6 11-3m9-3q5-3 12 0q8-3 15 3M192 99Q218 67 236 94Q248 119 228 130m-6 3-8 3M111 166q-6 4-4 12m-2 6-6 11m-4 7q-11 12-32 14q-15 3-3 9q20 8 36 0M99 225q9 6 19 1m7-2q8 4 18 1m41 0q9 6 20 2q9 1 10-6"/>
+ <g transform="translate(163 147) rotate(-10)">
+  <circle cx="-21" cy="-3" r="4.3" stroke="none" fill="#211e23"/><circle cx="21" cy="-3" r="4.3" stroke="none" fill="#211e23"/>
+  <path d="M-7-3Q-7-9 0-8Q8-8 8-3Q8 1 0 3Q-7 1-7-3Z" fill="#211e23" stroke="none"/>
+  <path d="M0 1L0 8M-16 6C-16 15-1 16 0 7C1 15 16 16 16 6" stroke-width="4.8"/>
+ </g>
+ <path d="M254 152Q249 166 225 163C208 158 202 177 215 187Q255 213 278 168" fill="#f3d5a9"/>
+ <path d="M236 196q-5 13-13 17q-13 9-1 17q8 5 19-2q12-7 16-19" fill="#f3d5a9"/>
+ <use href="#sweet" transform="translate(160 204) rotate(-6) scale(1.65)" stroke-width="2.9"/>
+ <path d="M123 191Q138 183 145 198Q149 209 138 215Q123 220 115 206M201 185q-7-5-11 0q-9 1-11 12q0 11 11 15q9 3 19-6" fill="#fffefa"/>
+ <g stroke-width="4"><path d="M29 176Q42 182 58 178M33 193L54 190M352 132L368 125M354 143L377 142"/></g>
+</svg>
