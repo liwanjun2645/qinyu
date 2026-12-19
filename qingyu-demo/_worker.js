@@ -301,6 +301,18 @@ var slug = /^[A-Za-z0-9]{4,16}$/;
 var limited = (value, n = 90) => typeof value === "string" ? value.trim().slice(0, n) : "";
 var length = (n) => Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 var clean = (list) => [...new Map(list.filter((t) => t.title && t.artist).map((t) => [t.id, t])).values()];
+var compact = (s) => s.normalize("NFKC").toLowerCase().replace(/[\s·•\-–—]+/g, "");
+function ranked(songs, query) {
+  const q = compact(query), words = query.split(/\s+/).map(compact).filter(Boolean);
+  function score(song) {
+    const title = compact(song.title), artist = compact(song.artist);
+    if (q === title || q === title + artist || q === artist + title) return 0;
+    if (q === artist) return 1;
+    if (words.length > 1 && words.every((w) => title.includes(w) || artist.includes(w))) return 2;
+    return 3;
+  }
+  return songs.map((song) => ({ song, rank: score(song) })).sort((a, b) => a.rank - b.rank).map((item) => item.song);
+}
 async function metadata(url, signal) {
   const r = await fetch(url, { signal, redirect: "manual", headers: { Accept: "application/json, text/plain" } });
   if (!r.ok) {
@@ -369,7 +381,8 @@ async function music(req, path, reply2, fail2) {
     try {
       const results = await Promise.allSettled([netease(q, ctrl.signal), audius(q, ctrl.signal)]);
       if (results.every((r) => r.status === "rejected")) return fail2(503, "catalog");
-      return reply2({ songs: results.flatMap((r) => r.value || []), partial: results.some((r) => r.status === "rejected") });
+      const songs = ranked(results.flatMap((r) => r.value || []), q);
+      return reply2({ songs, partial: results.some((r) => r.status === "rejected") });
     } finally {
       clearTimeout(timer);
     }

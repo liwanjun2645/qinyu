@@ -8,6 +8,20 @@ const limited=(value,n=90)=>typeof value==='string'?value.trim().slice(0,n):''
 const length=n=>Number.isFinite(n)&&n>0?Math.round(n):0
 const clean=(list)=>[...new Map(list.filter(t=>t.title&&t.artist).map(t=>[t.id,t])).values()]
 
+// Preserve each catalog's order for styles, where the query often isn't in the title.
+const compact=s=>s.normalize('NFKC').toLowerCase().replace(/[\s·•\-–—]+/g,'')
+function ranked(songs,query){
+  const q=compact(query),words=query.split(/\s+/).map(compact).filter(Boolean)
+  function score(song){
+    const title=compact(song.title),artist=compact(song.artist)
+    if(q===title||q===title+artist||q===artist+title)return 0
+    if(q===artist)return 1
+    if(words.length>1&&words.every(w=>title.includes(w)||artist.includes(w)))return 2
+    return 3
+  }
+  return songs.map(song=>({song,rank:score(song)})).sort((a,b)=>a.rank-b.rank).map(item=>item.song)
+}
+
 async function metadata(url,signal){
   // Pages deployments with older compatibility dates only support manual/follow.
   const r=await fetch(url,{signal,redirect:'manual',headers:{Accept:'application/json, text/plain'}})
@@ -77,7 +91,8 @@ export async function music(req,path,reply,fail){
     try{
       const results=await Promise.allSettled([netease(q,ctrl.signal),audius(q,ctrl.signal)])
       if(results.every(r=>r.status==='rejected'))return fail(503,'catalog')
-      return reply({songs:results.flatMap(r=>r.value||[]),partial:results.some(r=>r.status==='rejected')})
+      const songs=ranked(results.flatMap(r=>r.value||[]),q)
+      return reply({songs,partial:results.some(r=>r.status==='rejected')})
     }finally{clearTimeout(timer)}
   }
   const match=path.match(/^music\/(net|aud)-([A-Za-z0-9]+)$/)

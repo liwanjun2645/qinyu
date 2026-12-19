@@ -39,6 +39,19 @@ test('搜索只返回公开可播放曲目，去重并过滤受限歌曲和失�
     for(const key of ['cookie','authorization','origin'])expect(new Headers(init.headers).has(key)).toBe(false)
   }
 })
+test('优先展示同名歌曲或歌手和曲名都匹配的结果，保留其他版本',async()=>{
+  fetch.mockImplementation(async url=>{
+    if(url.includes('/api/search/'))return Response.json({result:{songCount:0}})
+    return Response.json({data:[
+      {...aud,id:'abc1',title:'Piano 伴奏'},
+      {...aud,id:'abc2',title:'Piano',user:{name:'Another'}},
+      {...aud,id:'abc3',title:'Piano',user:{name:'Sky'}}
+    ]})
+  })
+  const ids=async q=>(await (await find(q)).json()).songs.map(t=>t.id)
+  expect(await ids('piano')).toEqual(['aud-abc2','aud-abc3','aud-abc1'])
+  expect(await ids('Sky Ｐiano')).toEqual(['aud-abc3','aud-abc1','aud-abc2'])
+})
 test('曲库返回重定向时不会继续向别的网址发送请求',async()=>{
   fetch.mockImplementation(()=>redirect('https://elsewhere.test/'))
   expect((await find('piano')).status).toBe(503)
