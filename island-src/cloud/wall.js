@@ -1,5 +1,6 @@
 // Cloudflare Pages (advanced mode). Only /wall/* is routed to this worker.
 // No public account signup. An owner retrieves the random invitation in D1.
+import {space} from './space.js'
 const lifetime=30*86400
 const maxBytes=1400000
 const cap=300
@@ -33,6 +34,7 @@ async function handle(req,db,url){
   if((origin&&origin!==url.origin)||req.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin')
   if(method!=='GET'&&(origin!==url.origin||req.headers.get('X-Qingyu')!=='wall'))return fail(403,'origin')
   if(!db)return path==='status'&&method==='GET'?reply({configured:false,connected:false}):fail(503,'unbound')
+  if(path.startsWith('space/'))return space(req,db,path.slice(6),{prepare,token,headers,reply,fail,lifetime})
   const now=Math.floor(Date.now()/1000)
   const session=req.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-qywall=([0-9a-f]{32})(?:;|$)/)?.[1]
   if(path==='logout'&&method==='POST'){

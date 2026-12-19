@@ -3,6 +3,7 @@ import { readFile, readdir, cp, copyFile, unlink, lstat } from 'node:fs/promises
 import { resolve, join } from 'node:path'
 import { strict as assert } from 'node:assert'
 import { fileURLToPath } from 'node:url'
+import {build as bundle} from 'esbuild'
 const root = fileURLToPath(new URL('.',import.meta.url))
 const build = resolve(root,'dist')
 const dest = resolve(root,'../qingyu-demo')
@@ -10,7 +11,7 @@ const page = await readFile(join(build,'index.html'),'utf8')
 const old = await readFile(join(dest,'index.html'),'utf8')
 const assets = html => [...html.matchAll(/(?:href|src)="\/(assets\/index-[\w-]+\.(?:js|css))"/g)].map(m=>m[1])
 assert(page.includes("connect-src 'self'") && assets(page).length===2)
-await copyFile(join(root,'cloud/wall.js'),join(build,'_worker.js'))
+await bundle({entryPoints:[join(root,'cloud/wall.js')],bundle:true,platform:'neutral',format:'esm',target:'es2022',outfile:join(build,'_worker.js')})
 await copyFile(join(root,'cloud/_routes.json'),join(build,'_routes.json'))
 const files = (await readdir(build,{recursive:true, withFileTypes:true})).filter(f=>!f.isDirectory())
 const publicFile = /^(?:_worker\.js|_routes\.json|audio\/breeze\.mp3|index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/

@@ -1,6 +1,6 @@
 import {zipSync,strToU8} from 'fflate'
 import {today} from './model.js'
-// Only the current page owns these blobs. No storage or remote API.
+// Temporary guest photos stay in this tab.
 const photos=new Map()
 let counter=0
 export function persist(row){
@@ -49,7 +49,7 @@ export async function preparePhoto(file){
     return {id:'new'+Date.now()+'x'+(++sequence),url:URL.createObjectURL(jpg),file:jpg,favorite:false}
   }finally{URL.revokeObjectURL(url)}
 }
-export async function backup(rows,progress){
+export async function backup(rows,progress,loadPhoto){
   const items=rows.filter(r=>!r.sample)
   const files={'晴屿.json':strToU8(JSON.stringify({version:1,date:today(),items},(key,value)=>key==='url'?undefined:value,2))}
   const allImages=items.flatMap(r=>(r.photos||[]).map(p=>[r,p]))
@@ -61,9 +61,9 @@ export async function backup(rows,progress){
     size=0;part++
   }
   try{
-    for(const [,p] of allImages){
+    for(const [r,p] of allImages){
       progress(++n+' / '+allImages.length)
-      const file=photos.get(p.id)?.file
+      const file=loadPhoto?await loadPhoto(r,p):photos.get(p.id)?.file
       if(!file)throw Error('这张照片已失效，请重新选择。')
       const bytes=new Uint8Array(await file.arrayBuffer())
       files['photos/'+p.id+'.jpg']=bytes

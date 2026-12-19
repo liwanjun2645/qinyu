@@ -51,11 +51,11 @@ export async function wallPhoto(file){
   }
 }
 
-async function request(path,method='GET',body,jpeg=false){
+export async function request(path,method='GET',body,jpeg=false,extra={}){
   const ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),30000)
   try{
     const r=await fetch('/wall/'+path,{method,body,credentials:'same-origin',redirect:'error',
-      signal:ctrl.signal,cache:'no-store',headers:{'X-Qingyu':'wall'}})
+      signal:ctrl.signal,cache:'no-store',headers:{'X-Qingyu':'wall',...extra}})
     if(jpeg && r.ok && r.headers.get('content-type')?.includes('image/jpeg'))return await r.blob()
     if(!r.headers.get('content-type')?.includes('application/json'))throw Error('unbound')
     const data=await r.json()

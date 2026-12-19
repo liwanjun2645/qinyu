@@ -1,0 +1,55 @@
+.portrait{display:inline-grid;place-items:center;flex:none;width:46px;aspect-ratio:1;overflow:hidden;border-radius:50%;background:#d7eefe;border:1px solid #c3dff2}
+.portrait.face-gold,.portrait.face-kitten{background:#fff0d6;border-color:#efd4ad}
+.portrait svg,.avatar .portrait svg{width:100%;transform:translateY(5%)}
+.portrait .cat{width:92%}
+.avatar{position:relative}
+.avatar .portrait{width:100%;border:0}
+.avatar .unread-dot{position:absolute;background:#e46460;right:-1px;top:-2px;width:13px;height:13px;border:2px solid white;border-radius:50%}
+.open-space,.companion{display:flex;align-items:center;gap:8px;margin:var(--gap) 0 0;border:1px solid #b7d6e8;border-radius:17px;background:linear-gradient(105deg,#fffefa,#e0f2ff);padding:8px 17px;width:100%;color:#2e537d;min-height:48px}
+.open-space{font-size:.94rem;font-weight:600}
+.open-space>svg:first-child{stroke:#a24a48}
+.open-space span{font-size:.85rem;font-weight:400}
+.companion{padding:7px 13px 7px 9px}
+.pat,.open-mail{display:flex;gap:10px;align-items:center;font-size:.88rem;line-height:1.5;text-align:left}
+.pat{flex:1;color:#375470}
+.open-mail{flex:none;gap:5px;border-radius:21px;background:white;border:1px solid #bdd9ed;min-height:38px;padding:0 12px;color:#245c97}
+.open-mail b{font-size:.74rem;background:#c8484d;color:white;min-width:18px;text-align:center;border-radius:20px;padding:1px 4px}
+.offline{color:#944128;background:#fff0e1;border-radius:12px;padding:9px 16px;font-size:.86rem;width:100%;margin-top:12px}
+.gate-art{display:flex;align-items:center;gap:19px;border-radius:19px;padding:18px 14px;background:linear-gradient(120deg,#d4eeff,#fff7de)}
+.gate-art img{width:34%}
+.gate-art p{font-size:.85rem;color:#4c6177;line-height:1.6;margin-top:5px}
+.gate-tabs,.pick-slot,.choose-face{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gate-tabs{background:#ecf5fd;border-radius:15px;padding:4px;margin:17px 0}
+.gate-tabs button{font-size:.96rem;padding:10px 6px;border-radius:12px;color:#526983}
+.gate-tabs button[aria-pressed=true]{background:white;color:#245faa;box-shadow:0 1px 6px #3477c120;font-weight:650}
+.signin .access-form{gap:15px;font-size:.94rem}
+.access-form label input{display:block;margin-top:6px}
+.signin .access-form .primary{margin-top:4px}
+.access-form>small{text-align:center;font-size:.81rem}
+.pick-slot button,.choose-face button{display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 5px;border-radius:16px;border:1px solid var(--line)}
+.pick-slot button[aria-pressed=true],.choose-face button[aria-pressed=true]{border-color:#3278c2;box-shadow:inset 0 0 0 1px #3278c2;background:#f0f8ff}
+.pick-slot span{text-align:left}
+.pick-slot small{display:block;font-size:.75rem}
+.choose-face{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;gap:7px}
+.choose-face button{flex-direction:column;font-size:.8rem;gap:5px}
+.profile .portrait{width:54px;border:2px solid #fff}
+.profile .portrait .cat{width:95%}
+.shared-tag{font-size:.76rem;color:#8b4741;white-space:nowrap}
+.shared-by{border-bottom:1px dashed #dfcfbe;padding-bottom:14px;margin-bottom:12px}
+.letter-address{gap:12px}
+.compose{margin:18px 0 12px;padding:14px;border-radius:18px;border:1px solid #bad5f0;background:#f5fbff}
+.compose textarea{border:none;resize:vertical;background:transparent;padding:0 2px;line-height:1.7;margin-bottom:8px}
+.compose .primary{min-height:39px;font-size:.88rem;padding:0 16px}
+.little-letter{border:1px solid #efdebb;border-radius:5px 19px 19px 19px;background:#fff9ed;padding:16px 17px;margin-top:14px;margin-right:5%}
+.little-letter.mine{margin-right:0;margin-left:5%;background:#eaf6ff;border-color:#cce4f4;border-radius:19px 5px 19px 19px}
+.little-letter p{white-space:pre-wrap;font-size:.97rem;margin:7px 0 2px}
+.little-letter small,.little-letter button{font-size:.77rem;color:#4a6884}
+.little-letter button{min-height:30px}
+@media(max-width:550px){
+ .open-space{padding:8px 13px;min-height:44px;font-size:.88rem;gap:5px}.open-space span,.pat,.open-mail{font-size:.79rem}
+ .companion{gap:6px;padding-right:8px}.open-mail{padding:0 9px}.pat{gap:7px}
+ .companion .portrait{width:39px}.pick-slot .portrait{width:41px}
+ .signin .gate-art{gap:12px;padding:13px}.signin .gate-tabs{margin:12px 0}
+ .signin .access-form{gap:12px}.pick-slot button{padding:8px 4px;gap:7px}
+}
+@media(max-width:360px){.choose-face .portrait{width:38px}.choose-face button{font-size:.74rem}.pat{font-size:.75rem}.hero h1{overflow-wrap:anywhere}}

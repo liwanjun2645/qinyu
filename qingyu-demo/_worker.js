@@ -1,98 +1,291 @@
-// Cloudflare Pages (advanced mode). Only /wall/* is routed to this worker.
-// No public account signup. An owner retrieves the random invitation in D1.
-const lifetime=30*86400
-const maxBytes=1400000
-const cap=300
-const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-const headers={
-  'Cache-Control':'private, no-store, max-age=0',
-  'X-Content-Type-Options':'nosniff',
-  'Cross-Origin-Resource-Policy':'same-origin',
-  'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"
+// cloud/records.js
+var identifier = /^[0-9a-f]{32}$/;
+var date = (d) => typeof d === "string" && /^(19|20|21)\d\d-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+var text = (s, n, required = false) => typeof s === "string" && s.length <= n && (!required || !!s.trim());
+var number = (n) => Number.isInteger(n) && n >= 0 && n <= 999999;
+var unique = (a, n) => Array.isArray(a) && a.length <= n && new Set(a).size === a.length;
+function validate(r) {
+  const { kind, title, date: day } = r;
+  if (kind === "prefs") {
+    if (!text(r.name, 12, true) || !date(r.since) || r.since > new Date(Date.now() + 288e5).toISOString().slice(0, 10) || !text(r.letter, 1800, true)) return;
+    if (!["white", "gold", "cat", "kitten"].includes(r.face)) return;
+    if (!unique(r.likes, 12) || !r.likes.every((i) => number(i) && i < 12)) return;
+    return { name: r.name, since: r.since, letter: r.letter, face: r.face, likes: r.likes, dateChosen: true, samples: false };
+  }
+  if (!date(day)) return;
+  if (kind === "entry") {
+    if (!text(r.text, 5e3) || !text(r.location, 90) || !text(r.recipe, 500) || !["", "\u5F00\u5FC3", "\u5E73\u9759", "\u611F\u52A8", "\u75B2\u60EB", "\u96BE\u8FC7"].includes(r.mood)) return;
+    if (!Array.isArray(r.photos) || !r.photos.every((p) => typeof p?.id === "string" && identifier.test(p.id)) || !unique(r.photos.map((p) => p.id), 9)) return;
+    if (!r.text.trim() && !r.mood && !r.photos.length) return;
+    return { date: day, text: r.text, mood: r.mood, location: r.location, recipe: r.recipe, couple: r.couple === true, photos: r.photos.map((p) => ({ id: p.id, favorite: p.favorite === true })) };
+  }
+  if (!text(title, 90, true)) return;
+  if (kind === "event" && ["\u751F\u65E5", "\u7EAA\u5FF5\u65E5", "\u76F8\u8BC6", "\u7EA6\u4F1A", "\u5176\u4ED6"].includes(r.category))
+    return { date: day, title, category: r.category, repeat: r.repeat === true, couple: r.couple === true };
+  if (kind === "book") {
+    if (!["\u5F71\u89C6", "\u7EFC\u827A", "\u5C0F\u8BF4", "\u6F2B\u5267"].includes(r.type) || !["\u60F3\u770B", "\u5728\u770B", "\u770B\u5B8C", "\u6401\u7F6E"].includes(r.state)) return;
+    if (!number(r.value) || !number(r.total) || r.total && r.total < r.value || !number(r.score) || r.score > 5) return;
+    if (!unique(r.tags, 10) || !r.tags.every((t) => text(t, 16, true)) || !text(r.role, 90) || !text(r.text, 5e3)) return;
+    return { date: day, title, type: r.type, state: r.state, score: r.score, total: r.total, value: r.value, tags: r.tags, role: r.role, text: r.text };
+  }
 }
-function reply(data,status=200,cookie){
-  return Response.json(data,{status,headers:cookie?{...headers,'Set-Cookie':cookie}:headers})
+function unpack(row, slot) {
+  const result = { ...JSON.parse(row.data), id: row.id, kind: row.kind, rev: row.rev, updated: row.updated, owner: row.owner, readonly: row.owner !== slot };
+  if (result.readonly && result.photos) for (const photo of result.photos) photo.favorite = false;
+  return result;
 }
-const sessionCookie=(value,age)=>'__Host-qywall='+value+'; Secure; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age
-const fail=(status,error)=>reply({error},status)
-const prepare=(db,sql,...args)=>args.length?db.prepare(sql).bind(...args):db.prepare(sql)
-const keyShape=/^[a-f0-9]{32}$/
-async function initialize(db){
+async function records(path, method, slot, req, { q, fail: fail2, reply: reply2, headers: headers2, read }) {
+  const picture = path.match(/^picture\/([a-f0-9]{32})\/([a-f0-9]{32})$/);
+  if (picture) {
+    const [, parent, id] = picture;
+    if (method === "GET") {
+      const row = await q("SELECT p.photo FROM qy_pictures p JOIN qy_records r ON p.parent=r.id AND p.owner=r.owner WHERE p.id=? AND p.parent=? AND (r.owner=? OR r.shared=1) AND EXISTS (SELECT 1 FROM json_each(r.data,'$.photos') WHERE json_extract(value,'$.id')=p.id)", id, parent, slot).first();
+      return row ? new Response(new Uint8Array(row.photo), { headers: { ...headers2, "Content-Type": "image/jpeg" } }) : fail2(404, "missing");
+    }
+    if (method === "PUT") {
+      const size = Number(req.headers.get("Content-Length"));
+      if (!Number.isInteger(size) || size < 5 || size > 14e5) return fail2(413, "large");
+      if (req.headers.get("Content-Type") !== "image/jpeg") return fail2(415, "invalid");
+      const buf = await req.arrayBuffer(), b = new Uint8Array(buf);
+      if (b.length !== size || b[0] !== 255 || b[1] !== 216 || b[2] !== 255 || b[size - 2] !== 255 || b[size - 1] !== 217) return fail2(415, "invalid");
+      await q("DELETE FROM qy_pictures WHERE staged=1 AND created<?", Date.now() - 864e5).run();
+      await q("INSERT OR IGNORE INTO qy_pictures(id,parent,owner,photo,created) SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM qy_pictures WHERE owner=?)<160", id, parent, slot, buf, Date.now(), slot).run();
+      return await q("SELECT id FROM qy_pictures WHERE id=? AND parent=? AND owner=?", id, parent, slot).first() ? reply2({ id }) : fail2(409, "photoLimit");
+    }
+  }
+  if (path === "save" && method === "POST") {
+    const r = await read();
+    const data = validate(r);
+    const { id, rev = 0, kind } = r;
+    if (!data || !number(rev) || typeof id !== "string" || (kind === "prefs" ? id !== "prefs" + slot : !identifier.test(id))) return fail2(400, "invalid");
+    const json = JSON.stringify(data), changed = Date.now();
+    const photos = data.photos || [];
+    const check = "(SELECT COUNT(*) FROM qy_pictures WHERE owner=? AND parent=? AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?,'$.photos')))=?";
+    const args = [slot, id, json, photos.length];
+    const returning = " RETURNING id,kind,owner,data,rev,updated";
+    const write = rev ? q("UPDATE qy_records SET data=?,shared=?,updated=?,rev=rev+1 WHERE id=? AND owner=? AND rev=? AND kind=? AND " + check + returning, json, data.couple ? 1 : 0, changed, id, slot, rev, kind, ...args) : q("INSERT OR IGNORE INTO qy_records(id,owner,kind,data,shared,updated) SELECT ?,?,?,?,?,? WHERE " + check + returning, id, slot, kind, json, data.couple ? 1 : 0, changed, ...args);
+    const row = await write.first();
+    if (!row) return fail2(409, "conflict");
+    return reply2(unpack(row, slot));
+  }
+  if (path === "remove" && method === "POST") {
+    const { id, rev } = await read();
+    if (typeof id !== "string" || !identifier.test(id) || !number(rev)) return fail2(400, "invalid");
+    const ok = await q("DELETE FROM qy_records WHERE id=? AND owner=? AND rev=? RETURNING id", id, slot, rev).first();
+    return ok ? reply2({ ok: true }) : fail2(409, "conflict");
+  }
+  if (path === "send" && method === "POST") {
+    const { text: note, id } = await read();
+    if (!text(note, 800, true) || typeof id !== "string" || !identifier.test(id)) return fail2(400, "invalid");
+    await q("INSERT OR IGNORE INTO qy_letters(id,owner,message,created) VALUES (?,?,?,?)", id, slot, note.trim(), Date.now()).run();
+    return reply2({ ok: true });
+  }
+  if (path === "read" && method === "POST") {
+    const { ids } = await read();
+    if (!unique(ids, 500) || !ids.every((id) => typeof id === "string" && identifier.test(id))) return fail2(400, "invalid");
+    await q("UPDATE qy_letters SET opened=? WHERE owner<>? AND opened IS NULL AND id IN (SELECT value FROM json_each(?))", Date.now(), slot, JSON.stringify(ids)).run();
+    return reply2({ ok: true });
+  }
+  if (path === "recall" && method === "POST") {
+    const { id } = await read();
+    if (typeof id !== "string" || !identifier.test(id)) return fail2(400, "invalid");
+    await q("DELETE FROM qy_letters WHERE owner=? AND id=?", slot, id).run();
+    return reply2({ ok: true });
+  }
+  return fail2(404, "missing");
+}
+
+// cloud/space.js
+var cookie = (sid, age) => "__Host-qyspace=" + sid + "; Secure; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + age;
+var digest = async (s) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))), (v) => v.toString(16).padStart(2, "0")).join("");
+async function init(db, q, token2) {
+  if (await q("SELECT name FROM sqlite_master WHERE type='table' AND name='qy_members'").first()) return;
   await db.batch([
-    prepare(db,'CREATE TABLE IF NOT EXISTS qy_access (id INTEGER PRIMARY KEY CHECK(id=1), code TEXT NOT NULL)'),
-    prepare(db,'INSERT OR IGNORE INTO qy_access(id,code) VALUES(1,?)',token()),
-    prepare(db,'CREATE TABLE IF NOT EXISTS qy_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)'),
-    prepare(db,'CREATE TABLE IF NOT EXISTS qy_wall (id TEXT PRIMARY KEY, created INTEGER NOT NULL, photo BLOB NOT NULL)'),
-    prepare(db,'CREATE TRIGGER IF NOT EXISTS qy_disconnect AFTER UPDATE OF code ON qy_access BEGIN DELETE FROM qy_sessions; END')
-  ])
+    q("CREATE TABLE IF NOT EXISTS qy_members(slot INTEGER PRIMARY KEY CHECK(slot IN (1,2)), invite TEXT, salt TEXT NOT NULL, verifier TEXT)"),
+    q("INSERT OR IGNORE INTO qy_members(slot,invite,salt) VALUES (1,?,?),(2,?,?)", token2(), token2(), token2(), token2()),
+    q("CREATE TABLE IF NOT EXISTS qy_logins(sid TEXT PRIMARY KEY,slot INTEGER NOT NULL,expires INTEGER NOT NULL)"),
+    q("CREATE TABLE IF NOT EXISTS qy_attempts(key TEXT PRIMARY KEY,n INTEGER,until INTEGER)"),
+    q("CREATE TABLE IF NOT EXISTS qy_records(id TEXT PRIMARY KEY,owner INTEGER NOT NULL,kind TEXT NOT NULL,data TEXT NOT NULL,shared INTEGER NOT NULL,updated INTEGER NOT NULL,rev INTEGER NOT NULL DEFAULT 1)"),
+    q("CREATE TABLE IF NOT EXISTS qy_pictures(id TEXT PRIMARY KEY,parent TEXT NOT NULL,owner INTEGER NOT NULL,photo BLOB NOT NULL,created INTEGER NOT NULL,staged INTEGER NOT NULL DEFAULT 1)"),
+    q("CREATE INDEX IF NOT EXISTS qy_picture_parent ON qy_pictures(parent,owner)"),
+    q("CREATE TABLE IF NOT EXISTS qy_letters(id TEXT PRIMARY KEY,owner INTEGER NOT NULL,message TEXT NOT NULL,created INTEGER NOT NULL,opened INTEGER)"),
+    q("CREATE TABLE IF NOT EXISTS qy_clock(id INTEGER PRIMARY KEY,version INTEGER NOT NULL)"),
+    q("INSERT OR IGNORE INTO qy_clock VALUES (1,0),(2,0)"),
+    q("CREATE TRIGGER IF NOT EXISTS qy_lock AFTER UPDATE OF verifier,salt ON qy_members BEGIN DELETE FROM qy_logins WHERE slot=NEW.slot; UPDATE qy_clock SET version=version+1; END"),
+    q("CREATE TRIGGER IF NOT EXISTS qy_erase AFTER DELETE ON qy_records BEGIN DELETE FROM qy_pictures WHERE parent=OLD.id AND owner=OLD.owner; END"),
+    ...["INSERT", "UPDATE"].map((op) => q("CREATE TRIGGER IF NOT EXISTS qy_attach_" + op + " AFTER " + op + " ON qy_records WHEN NEW.kind='entry' BEGIN DELETE FROM qy_pictures WHERE parent=NEW.id AND owner=NEW.owner AND staged=0 AND id NOT IN (SELECT json_extract(value,'$.id') FROM json_each(NEW.data,'$.photos')); UPDATE qy_pictures SET staged=0 WHERE parent=NEW.id AND owner=NEW.owner AND staged=1 AND id IN (SELECT json_extract(value,'$.id') FROM json_each(NEW.data,'$.photos')); END")),
+    // A private edit must not even bump the other reader's refresh counter.
+    ...["INSERT", "UPDATE", "DELETE"].map((op) => {
+      const row = op === "DELETE" ? "OLD" : "NEW";
+      const condition = "id=" + row + ".owner OR " + row + ".shared=1 OR " + row + ".kind='prefs'" + (op === "UPDATE" ? " OR OLD.shared=1" : "");
+      return q("CREATE TRIGGER IF NOT EXISTS bump_records_" + op + " AFTER " + op + " ON qy_records BEGIN UPDATE qy_clock SET version=version+1 WHERE " + condition + "; END");
+    }),
+    ...["INSERT", "UPDATE", "DELETE"].map((op) => q("CREATE TRIGGER IF NOT EXISTS bump_letters_" + op + " AFTER " + op + " ON qy_letters BEGIN UPDATE qy_clock SET version=version+1; END"))
+  ]);
 }
-async function handle(req,db,url){
-  const path=url.pathname.slice('/wall/'.length)
-  const {method}=req
-  const origin=req.headers.get('Origin')
-  if((origin&&origin!==url.origin)||req.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin')
-  if(method!=='GET'&&(origin!==url.origin||req.headers.get('X-Qingyu')!=='wall'))return fail(403,'origin')
-  if(!db)return path==='status'&&method==='GET'?reply({configured:false,connected:false}):fail(503,'unbound')
-  const now=Math.floor(Date.now()/1000)
-  const session=req.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-qywall=([0-9a-f]{32})(?:;|$)/)?.[1]
-  if(path==='logout'&&method==='POST'){
-    if(session)await prepare(db,'DELETE FROM qy_sessions WHERE id=?',session).run()
-    return reply({ok:true},200,sessionCookie('',0))
+async function enter({ req, q, token: token2, read, reply: reply2, fail: fail2, now, lifetime: lifetime2 }) {
+  const { slot, proof, invite } = await read();
+  if (![1, 2].includes(slot) || typeof proof !== "string" || !/^[a-f0-9]{64}$/.test(proof)) return fail2(400, "invalid");
+  const key = await digest(slot + "|" + (req.headers.get("CF-Connecting-IP") || "local"));
+  await q("DELETE FROM qy_attempts WHERE until<=?", now).run();
+  const tries = await q("INSERT INTO qy_attempts VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET n=n+1 WHERE n<8 RETURNING n", key, now + 600).first();
+  if (!tries) return fail2(429, "slow");
+  const hash = await digest(proof);
+  if (invite !== void 0) {
+    if (typeof invite !== "string" || !identifier.test(invite)) return fail2(400, "invalid");
+    const used = await q("UPDATE qy_members SET verifier=?,invite=NULL WHERE slot=? AND invite=? AND verifier IS NULL RETURNING slot", hash, slot, invite).first();
+    if (!used) return fail2(401, "badInvite");
   }
-  if(path==='status'||path==='login'){
-    const exists=await prepare(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='qy_wall'").first()
-    if(!exists)await initialize(db)
+  const sid = token2();
+  const login = await q("INSERT INTO qy_logins SELECT ?,slot,? FROM qy_members WHERE slot=? AND verifier=? RETURNING slot", await digest(sid), now + lifetime2, slot, hash).first();
+  if (!login) return fail2(401, "badPassword");
+  await q("DELETE FROM qy_attempts WHERE key=?", key).run();
+  await q("DELETE FROM qy_logins WHERE expires<=?", now).run();
+  return reply2({ slot }, 200, cookie(sid, lifetime2));
+}
+async function space(req, db, path, helpers) {
+  const { prepare: prepare2, reply: reply2, fail: fail2, token: token2 } = helpers;
+  const q = (sql, ...args) => prepare2(db, sql, ...args);
+  const now = Math.floor(Date.now() / 1e3);
+  const { method } = req;
+  const read = async () => {
+    if (Number(req.headers.get("Content-Length")) > 48e3) return {};
+    const body = await req.text();
+    if (body.length > 48e3) return {};
+    try {
+      return JSON.parse(body) || {};
+    } catch {
+      return {};
+    }
+  };
+  const context = { ...helpers, q, req, read, now, db };
+  if (path === "status" || path === "enter") await init(db, q, token2);
+  const sid = req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-qyspace=([0-9a-f]{32})(?:;|$)/)?.[1];
+  const key = sid && await digest(sid);
+  const slot = key && (await q("SELECT slot FROM qy_logins WHERE sid=? AND expires>?", key, now).first())?.slot;
+  if (path === "status" && method === "GET") {
+    if (!slot) {
+      const salts = (await q("SELECT salt FROM qy_members ORDER BY slot").all()).results.map((item) => item.salt);
+      return reply2({ slot: 0, salts });
+    }
+    const { version } = await q("SELECT version FROM qy_clock WHERE id=?", slot).first();
+    if (req.headers.get("X-Qy-Version") === slot + "-" + version) return reply2({ slot, version, unchanged: true });
+    const [items, letters, people] = await db.batch([
+      q("SELECT id,kind,owner,data,rev,updated FROM qy_records WHERE owner=? OR shared=1 ORDER BY updated DESC", slot),
+      q("SELECT id,owner,message,created,opened FROM qy_letters ORDER BY created DESC,id DESC"),
+      q("SELECT m.slot, m.verifier IS NOT NULL AS active, json_extract(r.data,'$.name') AS name,json_extract(r.data,'$.face') AS face FROM qy_members m LEFT JOIN qy_records r ON r.id='prefs'||m.slot ORDER BY m.slot")
+    ]);
+    return reply2({ slot, version, people: people.results, items: items.results.map((r) => unpack(r, slot)), letters: letters.results });
   }
-  if(path==='login'&&method==='POST'){
-    const size=Number(req.headers.get('Content-Length'))
-    if(size!==32)return fail(401,'denied')
-    const code=await req.text()
-    if(!keyShape.test(code)||!await prepare(db,'SELECT id FROM qy_access WHERE id=1 AND code=?',code).first())return fail(401,'denied')
-    const sid=token()
+  if (path === "enter" && method === "POST") return slot ? fail2(409, "changed") : enter(context);
+  if (!slot) return fail2(401, "signedOut");
+  if (method !== "GET" && req.headers.get("X-Qy-Slot") !== String(slot)) return fail2(409, "changed");
+  if (path === "logout" && method === "POST") {
+    await q("DELETE FROM qy_logins WHERE sid=?", key).run();
+    return reply2({ ok: true }, 200, cookie("", 0));
+  }
+  return records(path, method, slot, req, context);
+}
+
+// cloud/wall.js
+var lifetime = 30 * 86400;
+var maxBytes = 14e5;
+var cap = 300;
+var token = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
+var headers = {
+  "Cache-Control": "private, no-store, max-age=0",
+  "X-Content-Type-Options": "nosniff",
+  "Cross-Origin-Resource-Policy": "same-origin",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'"
+};
+function reply(data, status = 200, cookie2) {
+  return Response.json(data, { status, headers: cookie2 ? { ...headers, "Set-Cookie": cookie2 } : headers });
+}
+var sessionCookie = (value, age) => "__Host-qywall=" + value + "; Secure; Path=/; HttpOnly; SameSite=Strict; Max-Age=" + age;
+var fail = (status, error) => reply({ error }, status);
+var prepare = (db, sql, ...args) => args.length ? db.prepare(sql).bind(...args) : db.prepare(sql);
+var keyShape = /^[a-f0-9]{32}$/;
+async function initialize(db) {
+  await db.batch([
+    prepare(db, "CREATE TABLE IF NOT EXISTS qy_access (id INTEGER PRIMARY KEY CHECK(id=1), code TEXT NOT NULL)"),
+    prepare(db, "INSERT OR IGNORE INTO qy_access(id,code) VALUES(1,?)", token()),
+    prepare(db, "CREATE TABLE IF NOT EXISTS qy_sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL)"),
+    prepare(db, "CREATE TABLE IF NOT EXISTS qy_wall (id TEXT PRIMARY KEY, created INTEGER NOT NULL, photo BLOB NOT NULL)"),
+    prepare(db, "CREATE TRIGGER IF NOT EXISTS qy_disconnect AFTER UPDATE OF code ON qy_access BEGIN DELETE FROM qy_sessions; END")
+  ]);
+}
+async function handle(req, db, url) {
+  const path = url.pathname.slice("/wall/".length);
+  const { method } = req;
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== url.origin || req.headers.get("Sec-Fetch-Site") === "cross-site") return fail(403, "origin");
+  if (method !== "GET" && (origin !== url.origin || req.headers.get("X-Qingyu") !== "wall")) return fail(403, "origin");
+  if (!db) return path === "status" && method === "GET" ? reply({ configured: false, connected: false }) : fail(503, "unbound");
+  if (path.startsWith("space/")) return space(req, db, path.slice(6), { prepare, token, headers, reply, fail, lifetime });
+  const now = Math.floor(Date.now() / 1e3);
+  const session = req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-qywall=([0-9a-f]{32})(?:;|$)/)?.[1];
+  if (path === "logout" && method === "POST") {
+    if (session) await prepare(db, "DELETE FROM qy_sessions WHERE id=?", session).run();
+    return reply({ ok: true }, 200, sessionCookie("", 0));
+  }
+  if (path === "status" || path === "login") {
+    const exists = await prepare(db, "SELECT name FROM sqlite_master WHERE type='table' AND name='qy_wall'").first();
+    if (!exists) await initialize(db);
+  }
+  if (path === "login" && method === "POST") {
+    const size = Number(req.headers.get("Content-Length"));
+    if (size !== 32) return fail(401, "denied");
+    const code = await req.text();
+    if (!keyShape.test(code) || !await prepare(db, "SELECT id FROM qy_access WHERE id=1 AND code=?", code).first()) return fail(401, "denied");
+    const sid = token();
     await db.batch([
-      prepare(db,'DELETE FROM qy_sessions WHERE expires<=?',now),
-      prepare(db,'INSERT INTO qy_sessions(id,expires) SELECT ?,? FROM qy_access WHERE id=1 AND code=?',sid,now+lifetime,code)
-    ])
-    return reply({ok:true},200,sessionCookie(sid,lifetime))
+      prepare(db, "DELETE FROM qy_sessions WHERE expires<=?", now),
+      prepare(db, "INSERT INTO qy_sessions(id,expires) SELECT ?,? FROM qy_access WHERE id=1 AND code=?", sid, now + lifetime, code)
+    ]);
+    return reply({ ok: true }, 200, sessionCookie(sid, lifetime));
   }
-  const granted=!!session&&!!await prepare(db,'SELECT id FROM qy_sessions WHERE id=? AND expires>?',session,now).first()
-  if(path==='status'&&method==='GET')return reply({configured:true,connected:granted})
-  if(!granted)return fail(401,'denied')
-  if(path==='photos'&&method==='GET'){
-    const rows=await prepare(db,'SELECT id,created FROM qy_wall ORDER BY created DESC,id DESC').all()
-    return reply({items:rows.results})
+  const granted = !!session && !!await prepare(db, "SELECT id FROM qy_sessions WHERE id=? AND expires>?", session, now).first();
+  if (path === "status" && method === "GET") return reply({ configured: true, connected: granted });
+  if (!granted) return fail(401, "denied");
+  if (path === "photos" && method === "GET") {
+    const rows = await prepare(db, "SELECT id,created FROM qy_wall ORDER BY created DESC,id DESC").all();
+    return reply({ items: rows.results });
   }
-  const id=path.match(/^photos\/([0-9a-f]{32})$/)?.[1]
-  if(!id)return fail(404,'missing')
-  if(method==='GET'){
-    const row=await prepare(db,'SELECT photo FROM qy_wall WHERE id=?',id).first()
-    if(!row)return fail(404,'missing')
-    // D1 materializes a BLOB as a number array. Always return actual bytes.
-    return new Response(new Uint8Array(row.photo),{headers:{...headers,'Content-Type':'image/jpeg'}})
+  const id = path.match(/^photos\/([0-9a-f]{32})$/)?.[1];
+  if (!id) return fail(404, "missing");
+  if (method === "GET") {
+    const row = await prepare(db, "SELECT photo FROM qy_wall WHERE id=?", id).first();
+    if (!row) return fail(404, "missing");
+    return new Response(new Uint8Array(row.photo), { headers: { ...headers, "Content-Type": "image/jpeg" } });
   }
-  if(method==='PUT'){
-    const size=Number(req.headers.get('Content-Length'))
-    if(!Number.isInteger(size)||size<4||size>maxBytes)return fail(413,'large')
-    if(req.headers.get('Content-Type')!=='image/jpeg')return fail(415,'invalid')
-    const bytes=await req.arrayBuffer()
-    const b=new Uint8Array(bytes)
-    if(b.length!==size||b[0]!==255||b[1]!==216||b[2]!==255||b[b.length-2]!==255||b[b.length-1]!==217)return fail(415,'invalid')
-    // A retry after an interrupted response never duplicates or overwrites a photo.
-    await prepare(db,'INSERT OR IGNORE INTO qy_wall(id,created,photo) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM qy_wall)<?',id,Date.now(),bytes,cap).run()
-    const photo=await prepare(db,'SELECT id,created FROM qy_wall WHERE id=?',id).first()
-    return photo?reply(photo):fail(409,'full')
+  if (method === "PUT") {
+    const size = Number(req.headers.get("Content-Length"));
+    if (!Number.isInteger(size) || size < 4 || size > maxBytes) return fail(413, "large");
+    if (req.headers.get("Content-Type") !== "image/jpeg") return fail(415, "invalid");
+    const bytes = await req.arrayBuffer();
+    const b = new Uint8Array(bytes);
+    if (b.length !== size || b[0] !== 255 || b[1] !== 216 || b[2] !== 255 || b[b.length - 2] !== 255 || b[b.length - 1] !== 217) return fail(415, "invalid");
+    await prepare(db, "INSERT OR IGNORE INTO qy_wall(id,created,photo) SELECT ?,?,? WHERE (SELECT COUNT(*) FROM qy_wall)<?", id, Date.now(), bytes, cap).run();
+    const photo = await prepare(db, "SELECT id,created FROM qy_wall WHERE id=?", id).first();
+    return photo ? reply(photo) : fail(409, "full");
   }
-  if(method==='DELETE'){
-    await prepare(db,'DELETE FROM qy_wall WHERE id=?',id).run()
-    return reply({ok:true})
+  if (method === "DELETE") {
+    await prepare(db, "DELETE FROM qy_wall WHERE id=?", id).run();
+    return reply({ ok: true });
   }
-  return fail(405,'method')
+  return fail(405, "method");
 }
-export default {
-  async fetch(request,env){
-    const url=new URL(request.url)
-    if(!url.pathname.startsWith('/wall/'))return env.ASSETS.fetch(request)
-    try{return await handle(request,env.QY_ALBUM,url)}
-    catch{return fail(503,'unavailable')}
+var wall_default = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/wall/")) return env.ASSETS.fetch(request);
+    try {
+      return await handle(request, env.QY_ALBUM, url);
+    } catch {
+      return fail(503, "unavailable");
+    }
   }
-}
+};
+export {
+  wall_default as default
+};

@@ -44,7 +44,7 @@ export function upcoming(events,date){
 export function blank(kind,date=today()){
   const base={kind,date}
   switch(kind){
-    case 'entry':return {...base,text:'',location:'',mood:'',photos:[],couple:false}
+    case 'entry':return {...base,text:'',location:'',recipe:'',mood:'',photos:[],couple:false}
     case 'event':return {...base,title:'',category:'纪念日',repeat:false}
     case 'book':return {...base,title:'',type:'影视',state:'在看',value:0,total:0,score:0,tags:[],role:'',text:''}
     case 'prefs':return {kind,id:'prefs',name:'亲爱的',dateChosen:true,since:firstDay,letter:defaultNote,samples:true}

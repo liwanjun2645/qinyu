@@ -11,7 +11,8 @@ defineEmits(['edit','preview'])
     <button class="entry-date" @click="$emit('edit',r)">{{cnDate(r.date,!compact)}} <small>{{week(r.date)}}</small></button>
     <span v-if="r.mood" class="mood-chip"><Cat :mood="r.mood"/>{{r.mood}}</span>
     <span v-if="r.sample" class="sample">示例</span>
-    <button aria-label="编辑记录" class="icon end" @click="$emit('edit',r)"><Ellipsis/></button>
+    <button v-if="r.readonly" class="end shared-tag" @click="$emit('edit',r)">对方分享</button>
+    <button v-else aria-label="编辑记录" class="icon end" @click="$emit('edit',r)"><Ellipsis/></button>
   </header>
   <button class="paragraph" v-if="r.text" @click="$emit('edit',r)">{{r.text}}</button>
   <div v-if="r.photos.length" class="shots" :class="'size'+r.photos.length">

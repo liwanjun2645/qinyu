@@ -102,7 +102,7 @@ test('QR points to the opening letter, not the sharing page, including the day',
   expect(w.find('a').attributes('href')).toBe(dest)
   expect(w.find('.qr').exists()).toBe(true)
 })
-test('release limits private album operations to the same origin and keeps the diary offline',()=>{
+test('release limits private album operations to the same origin and isolates cloud access from guest records',()=>{
   const html=readFileSync('index.html','utf8')
   expect(html).toContain("connect-src 'self'")
   expect(html).toContain('referrer" content="no-referrer')

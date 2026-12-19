@@ -25,7 +25,7 @@ beforeEach(()=>{
         all(){return {results:stmt().all(...values)}}
       }
     },
-    batch(queries){return queries.map(q=>q.run())}
+    batch(queries){return queries.map(q=>q.all())}
   }
 })
 afterEach(()=>sqlite.close())
@@ -82,4 +82,79 @@ test('expired sessions and sessions before a code change lose access',async()=>{
   const two=await login()
   sqlite.exec('UPDATE qy_access SET code=lower(hex(randomblob(16))) WHERE id=1')
   expect((await send('photos','GET',two)).status).toBe(401)
+})
+
+const as=(slot,cookie,path='status',body,headers={})=>send('space/'+path,
+  body instanceof Uint8Array?'PUT':body?'POST':'GET',cookie,body instanceof Uint8Array?body:body&&JSON.stringify(body),{'X-Qy-Slot':String(slot),...headers})
+const snapshot=async user=>(await as(user.slot,user.cookie)).json()
+async function activate(slot){
+  await as(0,'')
+  const {invite}=sqlite.prepare('SELECT invite FROM qy_members WHERE slot=?').get(slot)
+  const params={slot,invite,proof:String(slot).repeat(64)}
+  const r=await as(0,'','enter',params)
+  expect(r.status).toBe(200)
+  expect(r.headers.get('set-cookie')).toContain('Secure; Path=/; HttpOnly; SameSite=Strict')
+  return {slot,cookie:r.headers.get('set-cookie').split(';')[0],params}
+}
+const entry={id,kind:'entry',text:'私密',date:'2026-01-01',couple:false,recipe:'滤镜',location:'海边',mood:'开心',photos:[]}
+test('相册码不能打开日记。邀请码绑定身份且只能使用一次，密码派生凭证可以再次登录',async()=>{
+  const album=await login()
+  const guest=await (await as(0,album)).json()
+  expect(Object.keys(guest).sort()).toEqual(['salts','slot'])
+  expect(guest.slot).toBe(0)
+  expect((await as(1,album,'save',entry)).status).toBe(401)
+  const {cookie,params}=await activate(1)
+  expect((await as(0,'','enter',params)).status).toBe(401)
+  expect((await as(0,'','enter',{...params,slot:2})).status).toBe(401)
+  expect((await as(2,cookie,'save',entry)).status).toBe(409)
+  expect((await as(1,cookie,'save',entry,{origin:'https://visitor.test'})).status).toBe(403)
+  expect((await as(1,cookie,'logout',{})).status).toBe(200)
+  expect((await as(1,cookie,'save',entry)).status).toBe(401)
+  expect((await as(0,'','enter',{slot:1,proof:'0'.repeat(64)})).status).toBe(401)
+  expect((await as(0,'','enter',{slot:1,proof:params.proof})).status).toBe(200)
+})
+test('只有作者能分享、修改、取消分享或删除，照片继承日记权限，旧版本不能覆盖',async()=>{
+  const a=await activate(1),b=await activate(2)
+  const pic='e'.repeat(32),path='picture/'+id+'/'+pic
+  const previous=(await snapshot(b)).version
+  const own=(p,data)=>as(1,a.cookie,p,data)
+  const other=(p,data)=>as(2,b.cookie,p,data)
+  expect((await own(path,bytes)).status).toBe(200)
+  expect((await own(path)).status).toBe(404)
+  const data={...entry,photos:[{id:pic,favorite:true}],owner:2,shared:1}
+  const saved=await (await own('save',data)).json()
+  expect(saved.owner).toBe(1)
+  expect((await snapshot(b)).items).toEqual([])
+  expect((await snapshot(b)).version).toBe(previous)
+  expect((await other(path)).status).toBe(404)
+  expect((await own(path)).status).toBe(200)
+  expect((await other('save',{...data,id:'a'.repeat(32)})).status).toBe(409)
+  expect((await other('save',saved)).status).toBe(409)
+  const shared=await (await own('save',{...saved,couple:true})).json()
+  expect(shared.rev).toBe(2)
+  expect((await own('save',saved)).status).toBe(409)
+  expect((await other(path)).status).toBe(200)
+  expect((await snapshot(b)).items[0]).toMatchObject({readonly:true,photos:[{favorite:false}]})
+  expect((await other('remove',shared)).status).toBe(409)
+  const hidden=await (await own('save',{...shared,couple:false})).json()
+  expect((await other(path)).status).toBe(404)
+  expect((await own('remove',hidden)).status).toBe(200)
+  expect((await own(path)).status).toBe(404)
+  expect(sqlite.prepare('SELECT COUNT(*) n FROM qy_pictures').get().n).toBe(0)
+})
+test('只显示对方昵称和头像，读信和撤回分别受收件人和作者限制',async()=>{
+  const a=await activate(1),b=await activate(2)
+  const profile={id:'prefs1',kind:'prefs',face:'white',name:'晴晴',letter:'私密信',since:'2024-09-23',likes:[],couple:true}
+  expect((await as(1,a.cookie,'save',profile)).status).toBe(200)
+  const peer=await snapshot(b)
+  expect(peer.people[0].name).toBe('晴晴')
+  expect(JSON.stringify(peer)).not.toContain('私密信')
+  expect((await as(1,a.cookie,'send',{id,text:'风景很好'})).status).toBe(200)
+  await as(1,a.cookie,'read',{ids:[id]})
+  await as(2,b.cookie,'recall',{id})
+  expect((await snapshot(a)).letters[0].opened).toBeNull()
+  await as(2,b.cookie,'read',{ids:[id]})
+  expect((await snapshot(a)).letters[0].opened).toBeGreaterThan(0)
+  await as(1,a.cookie,'recall',{id})
+  expect((await snapshot(b)).letters).toEqual([])
 })
