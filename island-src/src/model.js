@@ -47,7 +47,7 @@ export function blank(kind,date=today()){
     case 'entry':return {...base,text:'',location:'',mood:'',photos:[],couple:false}
     case 'event':return {...base,title:'',category:'纪念日',repeat:false}
     case 'book':return {...base,title:'',type:'影视',state:'在看',value:0,total:0,score:0,tags:[],role:'',text:''}
-    case 'prefs':return {kind,id:'prefs',name:'亲爱的',dateChosen:!!giftDay(location.hash),since:firstDay,letter:defaultNote,samples:true}
+    case 'prefs':return {kind,id:'prefs',name:'亲爱的',dateChosen:true,since:firstDay,letter:defaultNote,samples:true}
   }
 }
 export function examples(date){
@@ -73,4 +73,4 @@ export function giftDay(fragment){
   const d=new URLSearchParams(fragment.replace(/^#/, '')).get('day')
   return validDate(d)&&d<=today()?d:''
 }
-export const firstDay=giftDay(location.hash)||addDays(today(),-812)
+export const firstDay=giftDay(location.hash)||'2024-09-23'

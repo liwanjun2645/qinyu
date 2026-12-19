@@ -1,6 +1,6 @@
 <script setup>
-import {computed,ref,shallowRef,onMounted,onBeforeUnmount,nextTick} from 'vue'
-import {House,Images,BookHeart,Heart,CalendarDays,Camera,ChevronRight,ChevronLeft,Sun,Plus,PenLine,PawPrint,Search,X,Settings,Trash2,Download,Mail,RotateCcw,Star,Check,ImagePlus,CalendarHeart,NotebookPen,CalendarPlus} from 'lucide-vue-next'
+import {computed,ref,shallowRef,provide,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
+import {Music2,Pause,House,Images,BookHeart,Heart,CalendarDays,Camera,ChevronRight,ChevronLeft,Sun,Plus,PenLine,PawPrint,Search,X,Settings,Trash2,Download,Mail,RotateCcw,Star,Check,ImagePlus,CalendarHeart,NotebookPen,CalendarPlus} from 'lucide-vue-next'
 import {cnDate,week,photoUrl,types,states,moods,responses,units,tags,categories,dayDiff} from './model'
 import Welcome from './Welcome.vue'
 import Entry from './Entry.vue'
@@ -14,9 +14,14 @@ import Study from './Study.vue'
 import {studyLocation,studyUrl,defaultPassage} from './verses'
 import {useIsland} from './useIsland'
 const {page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland()
+import MusicWall from './MusicWall.vue'
+import {useMusic} from './music'
+const music=useMusic()
+const {playing,unavailable,toggle}=music
+provide('music',music)
 const nav=[['home','首页','首页',House],['diary','生活记录','记录',Images],['books','兴趣收藏','收藏',BookHeart],['story','我们的故事','我们',Heart],['calendar','纪念日历','日历',CalendarDays]]
 function restart(){
-  if(confirm('重新拆信会清空本次体验的记录和照片，确定继续吗？'))location.reload()
+  if(confirm('重新拆信会清空本次体验记录，音乐相册会保留。确定继续吗？'))location.reload()
 }
 const section=ref('兴趣收藏')
 const preferences=computed(()=>prefs.value.likes||[])
@@ -62,6 +67,7 @@ const eventsPast=computed(()=>events.value.filter(e=>!e.repeat&&e.date<todayKey.
 
 // Keep the same in-memory island (and any local photos) on both sides of the reader.
 const passage=shallowRef(studyLocation())
+watch(passage,p=>{if(p)music.pause()})
 let homeY=0
 function openStudy(){
   homeY=window.scrollY
@@ -97,6 +103,10 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <button v-for="[id,label,short,icon] in nav" :key="id" :aria-label="label" :class="{active:page===id}" @click="jump(id)"><component :is="icon" :size="20" :stroke-width="page===id?2.35:1.9"/><span>{{label}}</span><em>{{short}}</em></button>
       </nav>
       <button class="trial-chip end" @click="personal">体验版</button>
+      <button class="music-toggle" :aria-pressed="playing" :aria-label="playing?'暂停音乐':'播放音乐'" @click="toggle">
+        <Pause v-if="playing" :size="17" fill="currentColor"/><Music2 v-else :size="19"/>
+      </button>
+      <span v-if="unavailable" class="music-message" role="alert">音乐未能播放，请再点一次</span>
       <button class="avatar" aria-label="个人空间" @click="personal"><Cat :mood="daily?.mood"/></button>
     </div>
   </header>
@@ -109,6 +119,9 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <button class="day-pups" aria-label="和小狗一起看我们的故事" @click="jump('story')"><img src="/art/friends.svg" alt="靠在一起的小白和小金毛"/></button>
         <button class="primary" @click="newEntry()"><Camera :size="20"/>记录生活</button>
       </section>
+    </template>
+    <MusicWall :visible="page==='home' || (page==='story' && view==='情侣相册')" :samples="prefs.samples" />
+    <template v-if="page==='home'">
       <div class="dashboard">
         <section class="panel mood-home">
           <div class="panel-heading"><h2><Sun class="gold"/>今天心情怎么样？</h2><button @click="go('diary','心情')">心情日记<ChevronRight/></button></div>
@@ -241,7 +254,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <button :disabled="busy" @click="restart"><RotateCcw/>清空体验内容，重新拆信</button>
       </div>
       <p class="error" v-if="problem">{{problem}}</p>
-      <p class="hint">这是免登录体验版。照片和文字只在当前页面处理，刷新或关闭后清空。备份仅含这次试写的内容，不含示例。下载的文件未加密，请妥善保管。</p>
+      <p class="hint">这是免登录体验版。日记、普通相册和收藏在刷新后清空。音乐相册单独保存，请在相册内下载备份。这里的备份只含本次试写的内容。下载的文件未加密，请妥善保管。</p>
     </section>
     <section class="sheet-body" v-if="modal==='milestone'">
       <div class="empty"><CalendarHeart class="pink"/><h2>{{cnDate(draft.date,true)}}</h2>{{relative(draft.date).replace(/^-(\d+) 天后$/,'$1 天前')}} · 从恋爱首日开始计数</div>

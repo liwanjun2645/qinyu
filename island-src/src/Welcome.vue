@@ -1,52 +1,17 @@
 <script setup>
-import {ref,onBeforeUnmount} from 'vue'
+import {ref,inject} from 'vue'
 import {MailOpen, Music2, Pause, Heart, Shell} from 'lucide-vue-next'
 defineProps({days:Number,letter:String,loading:Boolean})
 defineEmits(['enter'])
-const opened=ref(false), playing=ref(false), failed=ref(false)
-let audio, loop
-function stop(){
-  clearInterval(loop)
-  audio?.close().catch(()=>{})
-  audio=null
-  playing.value=false
-}
-async function toggle(){
-  if(playing.value) return stop()
-  try {
-    audio=new (window.AudioContext||window.webkitAudioContext)()
-    await audio.resume()
-    let beat=0
-    const tones=[74,78,81,83,81,78,76,null,74,76,78,81,76,null,69,null,
-      71,74,78,81,83,null,81,78,76,74,71,69,74,null,null,null]
-    function tick(){
-      const t=audio.currentTime
-      function bell(n,v){
-        if(!n)return
-        const note=audio.createOscillator(),gain=audio.createGain()
-        note.frequency.value=440*2**((n-69)/12)
-        note.connect(gain).connect(audio.destination)
-        gain.gain.setValueAtTime(.00001,t)
-        gain.gain.exponentialRampToValueAtTime(v,t+.035)
-        gain.gain.exponentialRampToValueAtTime(.00001,t+2.6)
-        note.start(t);note.stop(t+2.65)
-      }
-      if(beat%4===0)bell([50,54,55,57,47,54,55,50][beat/4],.048)
-      bell(tones[beat],.052)
-      beat=(beat+1)%tones.length
-    }
-    tick();loop=setInterval(tick,420)
-    playing.value=true
-  }catch{stop();failed.value=true}
-}
-onBeforeUnmount(stop)
+const opened=ref(false)
+const {playing,toggle,unavailable:failed}=inject('music')
 </script>
 <template>
 <section class="welcome">
   <header class="gift-header">
     <div class="wordmark"><img src="/island.svg" alt=""><b>晴屿</b><span>Her Little Island</span></div>
-    <button v-if="!failed" class="music" :aria-label="playing?'暂停音乐':'播放音乐'" :aria-pressed="playing" @click="toggle"><Pause v-if="playing" :size="20"/><Music2 v-else :size="22"/></button>
-    <small v-else>设备暂不支持音乐</small>
+    <button class="music" :aria-label="playing?'暂停音乐':'播放音乐'" :aria-pressed="playing" @click="toggle"><Pause v-if="playing" :size="20"/><Music2 v-else :size="22"/></button>
+    <small v-if="failed">请再点一次播放</small>
   </header>
   <Transition name="reveal" mode="out-in">
   <div v-if="!opened" class="intro">

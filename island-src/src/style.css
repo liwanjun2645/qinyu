@@ -455,3 +455,10 @@ nav button.active:after,.tabs .active:after{background:#fc9388;height:4px;transf
   .diary-filters button{padding:6px 0;flex:1}
 }
 @media(max-width:380px){.viewer .row{gap:4px}.viewer .edit-photo{font-size:.84rem;gap:4px}}
+
+.music-toggle{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;color:#255a89;border:1px solid #aac9da;background:#edf8ff}
+.music-toggle[aria-pressed=true]{background:#ffeaad;color:#71462b;border-color:#d6ae72}
+.music-message{position:absolute;top:94%;right:5%;font-size:.82rem;color:#934139;background:#fff8eb;padding:8px;border-radius:8px}
+@media(max-width:1130px){.topbar .trial-chip{display:none}.music-toggle{margin-left:auto}}
+@media(max-width:465px){.topbar .wrap{gap:7px}.music-toggle{width:36px;height:36px}}
+@media(max-width:360px){.topbar .wordmark span{display:none}}

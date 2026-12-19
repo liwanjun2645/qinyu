@@ -1,0 +1,83 @@
+.wall-card{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:space-between;border:1px solid #b0cbdc;border-radius:21px;margin:var(--gap) 0;background:linear-gradient(115deg,#fffdf3 3%,#ffefd9 55%,#fddbc9);box-shadow:0 3px #c8dfee78;overflow:hidden;height:164px;padding:0 4.3%}
+.wall-card:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#c8966761 .8px,transparent 1px) 0 0/14px 14px;mask-image:linear-gradient(90deg,transparent 32%,#000)}
+.wall-card:after{content:'Our little moments';position:absolute;z-index:-1;font:clamp(26px,3.5vw,48px)/1 Letter,cursive;color:#ba735585;left:31%;transform:rotate(-6deg)}
+.wall-intro{flex:none}
+.wall-title,.wall-lock,.wall-controls,.wall-add,.wall-start,.cloud-state,.wall-transport,.wall-transport button{display:flex;align-items:center;gap:7px}
+.wall-title{font-weight:650;font-size:1.24rem;min-height:35px}
+.wall-title svg:first-child{color:#8b4937;fill:#ffb08f}
+.spin{animation:rotate 4s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.wall-lock{color:#725243;font-size:.85rem;min-height:34px;gap:4px}
+.wall-controls{margin-top:6px;gap:9px}
+.wall-add,.wall-start{padding:0 16px;min-height:39px;border-radius:25px;background:var(--ink);color:white;font-size:.88rem}
+.wall-start{background:#fffefa;border:1px solid #99786a;width:40px;padding:0;justify-content:center;color:var(--ink)}
+.wall-prints{position:relative;height:100%;width:35%;max-width:360px}
+.mini-print{position:absolute;display:block;width:clamp(92px,44%,127px);aspect-ratio:.92;left:50%;top:51%;transform:translate(-50%,-50%) rotate(-4deg);border:5px solid #fffefa;border-bottom-width:14px;background:#fffefa;border-radius:4px;box-shadow:0 2px 8px #68422730}
+.mini-print:first-child:not(:only-of-type){z-index:2;transform:translate(-97%,-49%) rotate(-10deg)}
+.mini-print:nth-child(2){z-index:1;transform:translate(-5%,-49%) rotate(9deg)}
+.mini-print:nth-child(3){transform:translate(-45%,-54%) rotate(2deg)}
+.mini-print img,.wall-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-print.blank{display:grid;place-items:center;color:#fff;background:#98bbd3}
+.wall-heart{position:absolute;top:10%;left:48%;z-index:3;transform:rotate(14deg)}
+.wall-example{position:absolute;bottom:9%;right:2%;border-radius:7px;background:#ffffffed;color:#79533c;font-size:.73rem;padding:1px 6px;z-index:4}
+.wall-dialog:not([open]){display:none}
+.wall-dialog{position:fixed;z-index:30;margin:auto;padding:0;border:0;width:min(94%,505px);background:transparent;max-width:none;max-height:none;color:var(--ink);overflow:visible;inset:0}
+.wall-dialog::backdrop{background:#122f4e78;backdrop-filter:blur(5px)}
+.wall-room{display:flex;flex-direction:column;background:#fffefb;border-radius:24px;overflow:hidden;max-height:93vh;max-height:93dvh;box-shadow:0 14px 38px #132f4c32}
+.wall-head{padding:10px 16px 10px 10px;align-items:center;gap:6px;border-bottom:1px solid #ece9df}
+.wall-head h2{font-size:1.1rem}
+.cloud-state{color:#296298;font-size:.84rem;background:#e9f5ff;padding:9px 12px;border-radius:24px}
+.wall-main,.sync-settings{padding:16px;overflow-y:auto;overscroll-behavior:contain}
+.frame{width:100%;position:relative;height:clamp(154px,40vh,430px);height:clamp(154px,40dvh,430px);background:#172d43;border-radius:15px;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain;display:block;animation:soften .5s ease-out}
+@keyframes soften{from{opacity:.55}}
+.frame button,.frame span{position:absolute;background:#1423338a;color:white;border-radius:30px}
+.frame button{width:39px;height:44px;top:calc(50% - 22px);left:6px}
+.frame button+button{right:6px;left:auto}
+.frame span{bottom:10px;right:10px;padding:4px 9px;font-size:.78rem}
+.wall-caption{min-height:44px;font-size:.83rem;color:#506b86;gap:0}
+.wall-strip{display:flex;overflow:auto;gap:7px;padding:2px 1px;scrollbar-width:thin}
+.wall-strip button{flex:none;width:57px;height:57px;overflow:hidden;border-radius:11px;padding:2px;border:2px solid transparent}
+.wall-strip button[aria-pressed=true]{border-color:#3174bc}
+.wall-strip img{border-radius:7px}
+.wall-transport{justify-content:space-between;padding:12px 0;font-size:.88rem}
+.wall-transport button[aria-pressed=true]{color:#2272c5}
+.wall-main .primary,.sync-settings .primary,.sync-settings .soft{width:100%}
+.wall-main small,.sync-settings small{font-size:.79rem;display:block;margin-top:8px;text-align:center}
+.wall-main small button{color:#2c65a3;min-height:32px}
+.wall-empty{padding:55px 0;text-align:center;color:#6988a3}
+.wall-empty p{margin-top:12px}
+.wall-feedback{flex:none;padding:10px 18px;color:#2f6394;text-align:center;background:#e8f4ff;font-size:.87rem}
+.wall-feedback span,.wall-warning{color:#924332}
+.sync-settings{text-align:center;padding:20px}
+.wall-cloud{margin:auto auto 8px;width:50px;height:50px;display:grid;place-items:center;background:#e6f3ff;color:#2b70b4;border-radius:50%}
+.sync-settings p{font-size:.91rem;line-height:1.75;margin:10px 0 14px}
+.sync-settings form{text-align:left;font-size:.9rem}
+.sync-settings input{margin:6px 0 13px}
+.backup-block{margin-top:15px;padding-top:16px;border-top:1px solid var(--line)}
+.backup-block>*{margin-top:10px}
+.unlink{color:#ac5354;margin:20px 0 6px}
+@media(min-width:1120px){
+ .mini-print:first-child:not(:only-of-type){transform:translate(-120%,-46%) rotate(-9deg)}
+ .mini-print:nth-child(2){transform:translate(25%,-45%) rotate(9deg)}
+ .mini-print:nth-child(3){transform:translate(-50%,-53%) rotate(2deg);z-index:2}
+ .wall-heart{left:34%}
+}
+@media(max-width:900px){
+ .wall-card:after{display:none}.wall-prints{width:43%}
+}
+@media(max-width:590px){
+ .wall-card{padding:0 14px;height:135px;border-radius:19px}
+ .wall-title{font-size:1.08rem;gap:6px}
+ .wall-lock{font-size:.77rem;min-height:29px}
+ .wall-add,.wall-start{font-size:.81rem;min-height:36px;padding:0 11px;gap:5px}
+ .wall-start{padding:0;width:36px}
+ .wall-prints{width:46%;max-width:205px}
+ .mini-print{width:56%;border-width:4px;border-bottom-width:11px}
+ .wall-example{bottom:10%;right:-2%}
+}
+@media(max-width:355px){
+ .wall-card{padding:0 11px;height:125px}.wall-prints{width:42%}.wall-title{font-size:1rem}
+ .wall-add{padding:0 9px}.wall-controls{gap:6px}.wall-lock{font-size:.73rem}
+ .wall-transport button{font-size:.78rem;padding-inline:9px}.wall-head{padding:7px 10px 7px 6px}
+}
