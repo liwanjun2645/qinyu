@@ -1,7 +1,7 @@
 import {computed,ref,onMounted,onBeforeUnmount} from 'vue'
 import {request,wallPhoto} from './wall'
 import {cleanPhotos} from './client'
-import {blank} from './model'
+import {blank,today} from './model'
 
 export const identities=[{name:'小白',face:'white'},{name:'小金毛',face:'gold'}]
 const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')
@@ -14,6 +14,8 @@ async function derive(password,salt){
   return hex(new Uint8Array(proof))
 }
 const help={
+  future:'请选择北京时间明天或更晚的日期。',early:'还没到开启日，请再等等。',missingCapsule:'这枚胶囊已被移除。',
+  planConflict:'内容已变化，或附件已失效。请保留文字后重新打开。',
   badInvite:'邀请码不匹配或已使用，请核对身份。开通过的账户请直接登录。',
   badPassword:'身份或密码不正确，首次使用请先开通。',signedOut:'登录已过期，请重新登录。',slow:'尝试次数过多，请在 10 分钟后再试。',
   changed:'此浏览器的身份已更改，请刷新页面。',conflict:'内容已更新，或照片上传已过期。请复制文字后重新打开记录。',
@@ -25,7 +27,7 @@ function hydrate(row){
   return row
 }
 export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,release,reset}){
-  const slot=ref(0),people=ref([]),letters=ref([]),offline=ref(false),checking=ref(false)
+  const slot=ref(0),people=ref([]),letters=ref([]),offline=ref(false),checking=ref(false),serverDay=ref(today())
   const unread=computed(()=>letters.value.filter(m=>m.owner!==slot.value&&!m.opened))
   const partner=computed(()=>people.value.find(p=>p.slot!==slot.value))
   const defaults=computed(()=>slot.value?{...blank('prefs'),id:'prefs'+slot.value,...identities[slot.value-1],likes:[],samples:false,since:'2024-09-23'}:blank('prefs'))
@@ -55,7 +57,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
       return await request('space/'+path,method,body instanceof Blob?body:body&&JSON.stringify(body),jpeg,headers)
     }catch(e){
       if(e.message==='changed'||e.message==='signedOut'){clear();toast(help[e.message])}
-      if(e.message==='conflict'){
+      if(['conflict','missingCapsule','planConflict','early'].includes(e.message)){
         version=null
         setTimeout(()=>{if(alive&&slot.value)sync()},0)
       }
@@ -73,6 +75,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
     if(!slot.value)return
     people.value=data.people.map(p=>({...p,name:p.name||identities[p.slot-1].name,face:p.face||identities[p.slot-1].face}))
     letters.value=data.letters
+    serverDay.value=data.today||today()
     rows.value=data.items.map(hydrate)
     version=data.version
     if(viewer.value){
@@ -80,7 +83,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
       const existing=new Set(rows.value.flatMap(r=>(r.photos||[]).map(p=>p.id)))
       if(v.sequence.some(({r,i})=>!existing.has(r.photos[i].id)))viewer.value=null
     }
-    if(modal.value==='detail'){
+    if(['detail','plan'].includes(modal.value)){
       const updated=rows.value.find(r=>r.id===draft.value.id)
       if(!updated){draft.value=null;modal.value=''}
       else draft.value=updated
@@ -131,7 +134,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
   async function persist(row){
     if(row.readonly)throw Error('只有作者可以修改。')
     ++seq
-    const id=row.id||rowIds.get(row)||newId()
+    const id=row.id||rowIds.get(row)||((row.kind==='capsule'?'cap':'')+newId())
     rowIds.set(row,id)
     const data={...row,id}
     if(row.photos){
@@ -149,9 +152,13 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
       }
     }
     working.value='保存中…'
-    return hydrate(await api('save','POST',data))
+    return hydrate(await api(row.kind==='capsule'?'seal':row.kind==='wish'?'wish':'save','POST',data))
   }
-  const erase=row=>api('remove','POST',{id:row.id,rev:row.rev})
+  const erase=row=>{++seq;return api(row.kind==='capsule'?'discard':'remove','POST',{id:row.id,rev:row.rev})}
+  async function act(row){
+    ++seq
+    return row.kind==='wish'?await api('fulfill','POST',{id:row.id,rev:row.rev,done:!row.doneOn}):hydrate(await api('unseal','POST',{id:row.id}))
+  }
   const image=(r,p)=>api('picture/'+r.id+'/'+p.id,'GET',undefined,true)
   async function letter(action,args){
     if(busy.value)return false
@@ -186,5 +193,5 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
     window.removeEventListener('online',check)
     window.removeEventListener('pageshow',check)
   })
-  return {slot,partner,letters,unread,checking,offline,defaults,sync,enter,logout,persist,erase,image,send,read,recall,newId}
+  return {slot,partner,letters,unread,checking,offline,defaults,sync,enter,logout,persist,erase,image,send,read,recall,newId,act,serverDay}
 }

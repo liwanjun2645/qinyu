@@ -5,28 +5,28 @@ var text = (s, n, required = false) => typeof s === "string" && s.length <= n &&
 var number = (n) => Number.isInteger(n) && n >= 0 && n <= 999999;
 var unique = (a, n) => Array.isArray(a) && a.length <= n && new Set(a).size === a.length;
 function validate(r) {
-  const { kind, title, date: day } = r;
+  const { kind, title, date: day2 } = r;
   if (kind === "prefs") {
     if (!text(r.name, 12, true) || !date(r.since) || r.since > new Date(Date.now() + 288e5).toISOString().slice(0, 10) || !text(r.letter, 1800, true)) return;
     if (!["white", "gold", "cat", "kitten"].includes(r.face)) return;
     if (!unique(r.likes, 12) || !r.likes.every((i) => number(i) && i < 12)) return;
     return { name: r.name, since: r.since, letter: r.letter, face: r.face, likes: r.likes, dateChosen: true, samples: false };
   }
-  if (!date(day)) return;
+  if (!date(day2)) return;
   if (kind === "entry") {
     if (!text(r.text, 5e3) || !text(r.location, 90) || !text(r.recipe, 500) || !["", "\u5F00\u5FC3", "\u5E73\u9759", "\u611F\u52A8", "\u75B2\u60EB", "\u96BE\u8FC7"].includes(r.mood)) return;
     if (!Array.isArray(r.photos) || !r.photos.every((p) => typeof p?.id === "string" && identifier.test(p.id)) || !unique(r.photos.map((p) => p.id), 9)) return;
     if (!r.text.trim() && !r.mood && !r.photos.length) return;
-    return { date: day, text: r.text, mood: r.mood, location: r.location, recipe: r.recipe, couple: r.couple === true, photos: r.photos.map((p) => ({ id: p.id, favorite: p.favorite === true })) };
+    return { date: day2, text: r.text, mood: r.mood, location: r.location, recipe: r.recipe, couple: r.couple === true, photos: r.photos.map((p) => ({ id: p.id, favorite: p.favorite === true })) };
   }
   if (!text(title, 90, true)) return;
   if (kind === "event" && ["\u751F\u65E5", "\u7EAA\u5FF5\u65E5", "\u76F8\u8BC6", "\u7EA6\u4F1A", "\u5176\u4ED6"].includes(r.category))
-    return { date: day, title, category: r.category, repeat: r.repeat === true, couple: r.couple === true };
+    return { date: day2, title, category: r.category, repeat: r.repeat === true, couple: r.couple === true };
   if (kind === "book") {
     if (!["\u5F71\u89C6", "\u7EFC\u827A", "\u5C0F\u8BF4", "\u6F2B\u5267"].includes(r.type) || !["\u60F3\u770B", "\u5728\u770B", "\u770B\u5B8C", "\u6401\u7F6E"].includes(r.state)) return;
     if (!number(r.value) || !number(r.total) || r.total && r.total < r.value || !number(r.score) || r.score > 5) return;
     if (!unique(r.tags, 10) || !r.tags.every((t) => text(t, 16, true)) || !text(r.role, 90) || !text(r.text, 5e3)) return;
-    return { date: day, title, type: r.type, state: r.state, score: r.score, total: r.total, value: r.value, tags: r.tags, role: r.role, text: r.text };
+    return { date: day2, title, type: r.type, state: r.state, score: r.score, total: r.total, value: r.value, tags: r.tags, role: r.role, text: r.text };
   }
 }
 function unpack(row, slot) {
@@ -34,12 +34,12 @@ function unpack(row, slot) {
   if (result.readonly && result.photos) for (const photo of result.photos) photo.favorite = false;
   return result;
 }
-async function records(path, method, slot, req, { q, fail: fail2, reply: reply2, headers: headers2, read }) {
-  const picture = path.match(/^picture\/([a-f0-9]{32})\/([a-f0-9]{32})$/);
+async function records(path, method, slot, req, { q, fail: fail2, reply: reply2, headers: headers2, read, capsulePhoto: capsulePhoto2 }) {
+  const picture = path.match(/^picture\/((?:cap)?[a-f0-9]{32})\/([a-f0-9]{32})$/);
   if (picture) {
     const [, parent, id] = picture;
     if (method === "GET") {
-      const row = await q("SELECT p.photo FROM qy_pictures p JOIN qy_records r ON p.parent=r.id AND p.owner=r.owner WHERE p.id=? AND p.parent=? AND (r.owner=? OR r.shared=1) AND EXISTS (SELECT 1 FROM json_each(r.data,'$.photos') WHERE json_extract(value,'$.id')=p.id)", id, parent, slot).first();
+      const row = parent.startsWith("cap") ? await capsulePhoto2(q, slot, parent, id) : await q("SELECT p.photo FROM qy_pictures p JOIN qy_records r ON p.parent=r.id AND p.owner=r.owner WHERE p.id=? AND p.parent=? AND (r.owner=? OR r.shared=1) AND EXISTS (SELECT 1 FROM json_each(r.data,'$.photos') WHERE json_extract(value,'$.id')=p.id)", id, parent, slot).first();
       return row ? new Response(new Uint8Array(row.photo), { headers: { ...headers2, "Content-Type": "image/jpeg" } }) : fail2(404, "missing");
     }
     if (method === "PUT") {
@@ -93,6 +93,104 @@ async function records(path, method, slot, req, { q, fail: fail2, reply: reply2,
     return reply2({ ok: true });
   }
   return fail2(404, "missing");
+}
+
+// cloud/plans.js
+var serverDay = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);
+var day = (s) => typeof s === "string" && /^20\d\d-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+var capId = /^cap[a-f0-9]{32}$/;
+var text2 = (s, n) => typeof s === "string" && s.length <= n;
+var categories = ["\u7EA6\u4F1A", "\u65C5\u884C", "\u7F8E\u98DF", "\u65E5\u5E38", "\u6210\u957F", "\u5176\u4ED6"];
+async function initCapsules(db, q) {
+  if (await q("SELECT name FROM sqlite_master WHERE type='table' AND name='qy_capsules'").first()) return;
+  await db.batch([
+    q("CREATE TABLE IF NOT EXISTS qy_capsules(id TEXT PRIMARY KEY,owner INTEGER NOT NULL,shared INTEGER NOT NULL,title TEXT NOT NULL,day TEXT NOT NULL,created INTEGER NOT NULL,contents TEXT NOT NULL,seen1 INTEGER,seen2 INTEGER)"),
+    q("CREATE TRIGGER IF NOT EXISTS cap_create AFTER INSERT ON qy_capsules BEGIN UPDATE qy_pictures SET staged=0 WHERE parent=NEW.id AND owner=NEW.owner AND id IN (SELECT value FROM json_each(NEW.contents,'$.photos')); UPDATE qy_clock SET version=version+1 WHERE id=NEW.owner OR NEW.shared=1; END"),
+    q("CREATE TRIGGER IF NOT EXISTS cap_erase AFTER DELETE ON qy_capsules BEGIN DELETE FROM qy_pictures WHERE parent=OLD.id AND owner=OLD.owner; UPDATE qy_clock SET version=version+1 WHERE id=OLD.owner OR OLD.shared=1; END"),
+    ...[1, 2].map((n) => q("CREATE TRIGGER IF NOT EXISTS cap_read" + n + " AFTER UPDATE OF seen" + n + " ON qy_capsules BEGIN UPDATE qy_clock SET version=version+1 WHERE id=" + n + "; END"))
+  ]);
+}
+var seen = (slot) => slot === 1 ? "seen1" : "seen2";
+function capsules(q, slot, today, id) {
+  const col = seen(slot);
+  const sql = "SELECT id,owner,shared,title,day,created," + col + " AS opened,CASE WHEN day<=? AND " + col + " IS NOT NULL THEN contents END AS payload FROM qy_capsules WHERE (owner=? OR shared=1)";
+  return id ? q(sql + " AND id=?", today, slot, id) : q(sql + " ORDER BY created DESC", today, slot);
+}
+function describe(r, slot, today) {
+  const body = r.payload ? JSON.parse(r.payload) : null;
+  return {
+    kind: "capsule",
+    id: r.id,
+    title: r.title,
+    date: r.day,
+    created: r.created,
+    owner: r.owner,
+    couple: !!r.shared,
+    readonly: r.owner !== slot,
+    ready: r.day <= today,
+    opened: body ? r.opened : null,
+    ...body ? { text: body.text, photos: body.photos.map((id) => ({ id })) } : {}
+  };
+}
+function capsulePhoto(q, slot, parent, id) {
+  return q("SELECT p.photo FROM qy_pictures p JOIN qy_capsules c ON c.id=p.parent AND c.owner=p.owner WHERE p.id=? AND c.id=? AND (c.owner=? OR c.shared=1) AND c.day<=? AND c." + seen(slot) + " IS NOT NULL AND p.staged=0 AND p.id IN (SELECT value FROM json_each(c.contents,'$.photos'))", id, parent, slot, serverDay()).first();
+}
+async function plans(path, slot, { read, q, reply: reply2, fail: fail2 }) {
+  const r = await read();
+  const { id, rev = 0, title, date: date2 } = r;
+  const today = serverDay(), now = Date.now();
+  if (typeof id !== "string") return fail2(400, "invalid");
+  if (path === "wish" || path === "fulfill") {
+    if (!identifier.test(id) || !Number.isSafeInteger(rev) || rev < 0) return fail2(400, "invalid");
+    const ret = " RETURNING id,owner,kind,rev,data,updated";
+    let row;
+    if (path === "fulfill") {
+      if (typeof r.done !== "boolean") return fail2(400, "invalid");
+      row = await q("UPDATE qy_records SET data=json_set(data,'$.doneOn',?,'$.by',?),updated=?,rev=rev+1 WHERE kind='wish' AND shared=1 AND id=? AND rev=?" + ret, r.done ? today : null, r.done ? slot : null, now, id, rev).first();
+    } else {
+      if (!text2(title, 60) || !title.trim() || !text2(r.text, 500) || !categories.includes(r.category) || date2 !== "" && !day(date2)) return fail2(400, "invalid");
+      const data = JSON.stringify({ title: title.trim(), category: r.category, text: r.text.trim(), date: date2, couple: true });
+      row = rev ? await q("UPDATE qy_records SET data=json_patch(data,?),updated=?,rev=rev+1 WHERE kind='wish' AND id=? AND owner=? AND rev=?" + ret, data, now, id, slot, rev).first() : await q("INSERT OR IGNORE INTO qy_records(id,owner,kind,data,shared,updated) VALUES (?,?,'wish',?,1,?)" + ret, id, slot, data, now).first();
+    }
+    return row ? reply2(unpack(row, slot)) : fail2(409, "planConflict");
+  }
+  if (!capId.test(id)) return fail2(400, "invalid");
+  if (path === "seal") {
+    if (!day(date2) || date2 <= today) return fail2(400, "future");
+    if (!text2(title, 60) || !title.trim() || !text2(r.text, 4e3) || !Array.isArray(r.photos) || r.photos.length > 3 || !r.text.trim() && !r.photos.length) return fail2(400, "invalid");
+    const ids = r.photos.map((p) => p?.id);
+    if (!ids.every((s) => typeof s === "string" && identifier.test(s)) || new Set(ids).size !== ids.length) return fail2(400, "invalid");
+    const contents = JSON.stringify({ text: r.text.trim(), photos: ids });
+    const result = await q(
+      "INSERT OR IGNORE INTO qy_capsules(id,owner,shared,title,day,created,contents) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM qy_pictures WHERE parent=? AND owner=? AND staged=1 AND id IN (SELECT value FROM json_each(?,'$.photos')))=? RETURNING id",
+      id,
+      slot,
+      r.couple === true ? 1 : 0,
+      title.trim(),
+      date2,
+      now,
+      contents,
+      id,
+      slot,
+      contents,
+      ids.length
+    ).first();
+    if (!result) return fail2(409, "planConflict");
+  } else if (path === "unseal") {
+    const col = seen(slot);
+    const opened = await q("UPDATE qy_capsules SET " + col + "=? WHERE id=? AND (owner=? OR shared=1) AND day<=? AND " + col + " IS NULL RETURNING id", now, id, slot, today).first();
+    if (!opened) {
+      const old = await capsules(q, slot, today, id).first();
+      if (!old) return fail2(404, "missingCapsule");
+      if (!old.payload) return fail2(403, "early");
+      return reply2(describe(old, slot, today));
+    }
+  } else if (path === "discard") {
+    const result = await q("DELETE FROM qy_capsules WHERE id=? AND owner=? RETURNING id", id, slot).first();
+    return result ? reply2({ ok: true }) : fail2(404, "missingCapsule");
+  } else return fail2(404, "missing");
+  const item = await capsules(q, slot, today, id).first();
+  return item ? reply2(describe(item, slot, today)) : fail2(404, "missingCapsule");
 }
 
 // cloud/space.js
@@ -159,7 +257,10 @@ async function space(req, db, path, helpers) {
     }
   };
   const context = { ...helpers, q, req, read, now, db };
-  if (path === "status" || path === "enter") await init(db, q, token2);
+  if (path === "status" || path === "enter") {
+    await init(db, q, token2);
+    await initCapsules(db, q);
+  }
   const sid = req.headers.get("Cookie")?.match(/(?:^|;\s*)__Host-qyspace=([0-9a-f]{32})(?:;|$)/)?.[1];
   const key = sid && await digest(sid);
   const slot = key && (await q("SELECT slot FROM qy_logins WHERE sid=? AND expires>?", key, now).first())?.slot;
@@ -168,14 +269,18 @@ async function space(req, db, path, helpers) {
       const salts = (await q("SELECT salt FROM qy_members ORDER BY slot").all()).results.map((item) => item.salt);
       return reply2({ slot: 0, salts });
     }
-    const { version } = await q("SELECT version FROM qy_clock WHERE id=?", slot).first();
+    const clock = await q("SELECT version FROM qy_clock WHERE id=?", slot).first();
+    const today = serverDay();
+    const version = clock.version + "." + today;
     if (req.headers.get("X-Qy-Version") === slot + "-" + version) return reply2({ slot, version, unchanged: true });
-    const [items, letters, people] = await db.batch([
+    const [sealed, items, letters, people] = await db.batch([
+      capsules(q, slot, today),
       q("SELECT id,kind,owner,data,rev,updated FROM qy_records WHERE owner=? OR shared=1 ORDER BY updated DESC", slot),
       q("SELECT id,owner,message,created,opened FROM qy_letters ORDER BY created DESC,id DESC"),
       q("SELECT m.slot, m.verifier IS NOT NULL AS active, json_extract(r.data,'$.name') AS name,json_extract(r.data,'$.face') AS face FROM qy_members m LEFT JOIN qy_records r ON r.id='prefs'||m.slot ORDER BY m.slot")
     ]);
-    return reply2({ slot, version, people: people.results, items: items.results.map((r) => unpack(r, slot)), letters: letters.results });
+    const visible = items.results.map((r) => unpack(r, slot));
+    return reply2({ slot, version, today, people: people.results, items: visible.concat(sealed.results.map((r) => describe(r, slot, today))), letters: letters.results });
   }
   if (path === "enter" && method === "POST") return slot ? fail2(409, "changed") : enter(context);
   if (!slot) return fail2(401, "signedOut");
@@ -184,7 +289,8 @@ async function space(req, db, path, helpers) {
     await q("DELETE FROM qy_logins WHERE sid=?", key).run();
     return reply2({ ok: true }, 200, cookie("", 0));
   }
-  return records(path, method, slot, req, context);
+  if (method === "POST" && ["seal", "unseal", "discard", "wish", "fulfill"].includes(path)) return plans(path, slot, context);
+  return records(path, method, slot, req, { ...context, capsulePhoto });
 }
 
 // cloud/wall.js

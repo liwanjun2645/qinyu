@@ -13,7 +13,7 @@ import Pets from './Pets.vue'
 import Study from './Study.vue'
 import {studyLocation,studyUrl,defaultPassage} from './verses'
 import {useIsland} from './useIsland'
-const {account,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland()
+const {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland()
 import MusicWall from './MusicWall.vue'
 import SignIn from './SignIn.vue'
 import Portrait from './Portrait.vue'
@@ -21,8 +21,20 @@ import Letters from './Letters.vue'
 import Companion from './Companion.vue'
 import {identities} from './space'
 import './space.css'
+import PlanLinks from './PlanLinks.vue'
+import PlanBook from './PlanBook.vue'
+import PlanSheet from './PlanSheet.vue'
+import './plans.css'
 const {slot,partner,unread,checking,offline}=account
+const {serverDay}=account
 const note=ref('')
+const planMode=computed(()=>page.value==='story'&&['愿望清单','时光胶囊'].includes(view.value))
+function browsePlans(name){
+  if(busy.value)return
+  go('story')
+  view.value=name
+  if(slot.value)account.sync()
+}
 const faces={white:'小白',gold:'小金毛',cat:'蓝莓猫',kitten:'桃心猫'}
 function openSpace(){
   problem.value=''
@@ -41,7 +53,7 @@ const section=ref('兴趣收藏')
 const preferences=computed(()=>prefs.value.likes||[])
 function jump(dest){section.value=dest==='pets'?'猫狗图鉴':'兴趣收藏';go(dest==='pets'?'books':dest)}
 function like(ids){quick({...prefs.value,likes:ids},ids.length>preferences.value.length?'已加入喜欢':'已取消喜欢')}
-const title=computed(()=>({login:'双人空间',inbox:'悄悄话',detail:'共同回忆',entry:moodOnly.value?'记录心情':draft.value?.id?'编辑记录':'记录生活',book:draft.value?.id?'编辑收藏':'添加收藏',event:draft.value?.id?'编辑纪念日':'添加纪念日',prefs:'小岛设置',personal:'个人空间',milestone:'第 1000 天'})[modal.value])
+const title=computed(()=>({wish:draft.value?.id?'编辑愿望':'许个愿望',capsule:'写时光胶囊',plan:draft.value?.kind==='wish'?'愿望详情':'时光胶囊',login:'双人空间',inbox:'悄悄话',detail:'共同回忆',entry:moodOnly.value?'记录心情':draft.value?.id?'编辑记录':'记录生活',book:draft.value?.id?'编辑收藏':'添加收藏',event:draft.value?.id?'编辑纪念日':'添加纪念日',prefs:'小岛设置',personal:'个人空间',milestone:'第 1000 天'})[modal.value])
 const relative=d=>dayDiff(d,todayKey.value)===0?'今天':dayDiff(d,todayKey.value)+' 天后'
 
 function browseEvent(e){selected.value=e.on}
@@ -144,6 +156,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
           <div class="moods"><button v-for="m in moods" :key="m" :class="{chosen:m===daily?.mood}" @click="mood(m)"><Cat :mood="m"/>{{m}}</button></div>
           <button v-if="daily" class="cat-reply" @click="mood()">{{response}} <PenLine :size="16"/></button>
         </section>
+        <PlanLinks v-if="slot" :wishes="wishes" :capsules="capsules" @browse="browsePlans"/>
         <PhotoActions :photos="allPhotos" @make="make"/>
         <button class="study-link" @click="openStudy">
           <b>小鸡毛大学习</b>
@@ -172,7 +185,8 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
       </div>
     </template>
     <template v-else>
-      <div class="page-heading row"><h1 :class="{'story-title':page==='story'}">{{isPets?'猫狗图鉴':heading}}</h1><button v-if="!isPets" class="primary end" @click="createForPage"><Plus :size="20"/>{{({books:'添加收藏',calendar:'纪念日',story:'共同回忆',diary:'写记录'})[page]}}</button></div>
+      <PlanBook v-if="planMode" :wishes="wishes" :capsules="capsules" :slot="slot" :partner="partner" :busy="busy" :day="serverDay" :wish="view==='愿望清单'" @create="newPlan" @choose="edit" @act="act" @back="go('story')"/>
+      <div v-else class="page-heading row"><h1 :class="{'story-title':page==='story'}">{{isPets?'猫狗图鉴':heading}}</h1><button v-if="!isPets" class="primary end" @click="createForPage"><Plus :size="20"/>{{({books:'添加收藏',calendar:'纪念日',story:'共同回忆',diary:'写记录'})[page]}}</button></div>
       <template v-if="page==='diary'">
         <div class="row tools">
           <div class="chips diary-filters"><button v-for="f in ['全部','照片','心情','收藏','灵感']" :key="f" :class="{chosen:f===filter}" @click="filter=f">{{f}}</button></div>
@@ -199,7 +213,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
           <div v-if="!results.length" class="panel empty"><BookHeart/>这里还没有符合条件的作品。<button class="soft" @click="newBook">添加收藏</button></div>
         </template>
       </template>
-      <template v-if="page==='story'">
+      <template v-if="page==='story'&&!planMode">
         <section class="story-hero">
           <div class="puppy-print">
             <img src="/art/valentine.svg" alt="小金毛抱住捧着爱心的小白">
@@ -209,7 +223,8 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
           <b>第 <strong>{{days}}</strong> 天</b>
           <button @click="settings">{{cnDate(prefs.since,true)}} 至今 <PenLine :size="15"/></button>
         </section>
-        <div class="tabs"><button v-for="s in ['情侣相册','恋爱时间轴']" :key="s" @click="view=s" :class="{active:view===s}">{{s}}</button><button @click="openSpace">悄悄话{{unread.length?' · '+unread.length:''}}</button></div>
+        <PlanLinks :wishes="wishes" :capsules="capsules" @browse="browsePlans"/>
+        <div class="tabs story-tabs"><button v-for="s in ['情侣相册','恋爱时间轴']" :key="s" @click="view=s" :class="{active:view===s}">{{s}}</button><button @click="openSpace">悄悄话{{unread.length?' · '+unread.length:''}}</button></div>
         <template v-if="view==='情侣相册'">
           <Album :photos="gallery" @select="openAlbum" @make="make"/>
           <div v-if="!gallery.length" class="panel empty"><Images/>在照片记录里勾选「加入我们的故事」就能在这里看到啦。<button class="soft" @click="newEntry(true)">添加回忆</button></div>
@@ -217,7 +232,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <div v-else class="timeline">
           <button class="soft" @click="newEvent(todayKey)"><CalendarPlus :size="18"/>添加时间点</button>
           <button v-for="r in timeline" :key="r.id" class="panel" @click="edit(r)">
-            <small>{{cnDate(r.date,true)}}　{{r.category||r.location}} {{r.sample?'· 示例':r.readonly?'· '+partner?.name:''}}</small><p>{{r.title||r.text||r.mood||'我们的合照'}}</p>
+            <small>{{cnDate(r.date,true)}}　{{r.doneOn?'愿望实现 · ':''}}{{r.category||r.location}} {{r.sample?'· 示例':r.readonly?'· '+partner?.name:''}}</small><p>{{r.title||r.text||r.mood||'我们的合照'}}</p>
             <img v-if="r.photos?.length" :src="photoUrl(r,r.photos[0],true)" alt="回忆照片">
           </button>
         </div>
@@ -233,15 +248,16 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
             </div>
             <div class="month-grid">
               <span v-for="d in '一二三四五六日'" :key="d">{{d}}</span>
-              <button v-for="c in grid" :key="c.d" :class="{active:c.active,muted:c.muted,current:c.d===todayKey}" :aria-label="c.d" @click="pickDay(c.d)">{{Number(c.d.slice(8))}}<div><i class="event-dot" v-if="c.event"/><i v-if="c.entry"/></div></button>
+              <button v-for="c in grid" :key="c.d" :class="{active:c.active,muted:c.muted,current:c.d===todayKey}" :aria-label="c.d" @click="pickDay(c.d)">{{Number(c.d.slice(8))}}<div><i class="event-dot" v-if="c.event"/><i v-if="c.entry"/><i v-if="c.plan" class="plan-dot"/></div></button>
             </div>
-            <div class="legend"><i class="event-dot"/>纪念日 <i/>生活记录</div>
+            <div class="legend"><i class="event-dot"/>纪念日 <i/>生活记录<template v-if="slot"><i class="plan-dot"/>愿望与胶囊</template></div>
           </section>
           <section class="panel day-list">
             <div class="panel-heading"><h2>{{cnDate(selected)}} · {{week(selected)}}</h2><button @click="newEvent()"><Plus/>纪念日</button></div>
             <button class="event-row" v-for="e in selectedEvents" :key="e.id" @click="edit(e)"><span>{{e.title}} <span v-if="e.sample" class="sample">示例</span><small>{{e.category}} {{e.repeat?'· 每年重复':''}}{{e.repeat&&e.years?' · '+e.years+' 周年':''}}</small></span><ChevronRight :size="18"/></button>
+            <button class="event-row plan-event" v-for="r in selectedPlans" :key="r.id" @click="edit(r)"><span>{{r.title}}<small>{{r.kind==='capsule'?(r.opened?'胶囊已打开':r.ready?'胶囊可拆开':'时光胶囊'):r.doneOn?'愿望已实现':'愿望计划'}}</small></span><ChevronRight :size="18"/></button>
             <Entry v-for="r in selectedEntries" :r="r" compact :key="r.id" @edit="edit" @preview="see"/>
-            <small v-if="!selectedEntries.length&&!selectedEvents.length">这天还没有记录。</small>
+            <small v-if="!selectedEntries.length&&!selectedEvents.length&&!selectedPlans.length">这天还没有记录。</small>
             <button v-if="selected<=todayKey" class="soft add-day" @click="newEntry(false,selected)">记录这一天</button>
           </section>
         </div>
@@ -259,6 +275,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
 <div class="veil" v-else-if="modal" @click.self="close">
   <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
     <header class="sheet-head row"><h2>{{title}}</h2><span class="sample" v-if="draft?.sample">示例</span><button class="icon end" aria-label="关闭" :disabled="busy" @click="close"><X/></button></header>
+    <PlanSheet v-if="['wish','capsule','plan'].includes(modal)" :item="draft" :day="serverDay" :since="prefs.since" :partner="partner" :slot="slot" :busy="busy" :detail="modal==='plan'" :problem="problem" :working="working" @pick="pick" @remove-photo="removePhoto" @remove="remove" @edit="edit" @act="act" @save="save" @see="see"/>
     <SignIn v-if="modal==='login'" :busy="busy" :problem="problem" @clear="problem=''" @submit="account.enter"/>
     <Letters v-if="modal==='inbox'&&slot" v-model="note" :account="account" :busy="busy" :problem="problem"/>
     <section v-if="modal==='detail'" class="sheet-body">
@@ -280,7 +297,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <button v-else :disabled="busy" @click="restart"><RotateCcw/>清空体验内容，重新拆信</button>
       </div>
       <p class="error" v-if="problem">{{problem}}</p>
-      <p class="hint" v-if="slot">日记、收藏和纪念日默认仅自己可见。另一半可看到你的昵称、头像、主动分享的回忆和悄悄话。数据未做端到端加密，数据库管理员可以读取。备份包含当前可见记录和信箱，文件未加密。音乐相册需单独备份和退出。</p>
+      <p class="hint" v-if="slot">日记、收藏、纪念日和胶囊默认仅自己可见。另一半可看到你的昵称、头像、愿望清单、悄悄话和主动分享的内容。数据未做端到端加密，数据库管理员可以读取。未拆开的胶囊只备份封面信息。备份包含当前可见记录和信箱，文件未加密。音乐相册需单独备份和退出。</p>
       <p class="hint" v-else>这是免登录体验版。日记、普通相册和收藏在刷新后清空。音乐相册单独保存，请在相册内下载备份。这里的备份只含本次试写的内容。下载的文件未加密，请妥善保管。</p>
     </section>
     <section class="sheet-body" v-if="modal==='milestone'">
@@ -356,13 +373,13 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
   </section>
 </div>
 <div v-if="viewer" class="viewer" role="dialog" aria-label="查看照片">
-  <div class="row"><button aria-label="关闭照片" class="icon" @click="close"><X/></button><span>{{viewer.pos+1}} / {{viewer.sequence.length}}</span><button v-if="!viewer.r.readonly" aria-label="收藏照片" :aria-pressed="activePhoto.favorite" class="icon" @click="favorite" :disabled="busy"><Heart :class="{pink:activePhoto.favorite}" :fill="activePhoto.favorite?'currentColor':'none'"/></button><span v-else>共享</span></div>
+  <div class="row"><button aria-label="关闭照片" class="icon" @click="close"><X/></button><span>{{viewer.pos+1}} / {{viewer.sequence.length}}</span><button v-if="viewer.r.kind==='entry'&&!viewer.r.readonly" aria-label="收藏照片" :aria-pressed="activePhoto.favorite" class="icon" @click="favorite" :disabled="busy"><Heart :class="{pink:activePhoto.favorite}" :fill="activePhoto.favorite?'currentColor':'none'"/></button><span v-else>{{viewer.r.kind==='capsule'?'胶囊':'共享'}}</span></div>
   <div class="full-photo" @touchstart="startTouch" @touchend="endTouch">
     <img :src="photoUrl(viewer.r,activePhoto)" alt="生活照片">
     <template v-if="viewer.sequence.length>1"><button aria-label="上一张" @click="slide(-1)"><ChevronLeft/></button><button aria-label="下一张" @click="slide(1)"><ChevronRight/></button></template>
   </div>
-  <footer><div class="row"><button @click="changeEntry" :disabled="busy" class="edit-photo"><PenLine :size="17"/>{{viewer.r.readonly?'查看回忆':'编辑记录'}}</button>
-    <button class="edit-photo" @click="make('card',[{p:activePhoto,r:viewer.r}])"><Mail :size="17"/>做卡片</button>
+  <footer><div class="row"><button v-if="viewer.r.kind==='entry'" @click="changeEntry" :disabled="busy" class="edit-photo"><PenLine :size="17"/>{{viewer.r.readonly?'查看回忆':'编辑记录'}}</button>
+    <button v-if="viewer.r.kind==='entry'" class="edit-photo" @click="make('card',[{p:activePhoto,r:viewer.r}])"><Mail :size="17"/>做卡片</button>
     <a :href="photoUrl(viewer.r,activePhoto)" :download="'晴屿-'+viewer.r.date+'-'+(viewer.i+1)+'.jpg'" class="edit-photo"><Download :size="17"/>保存照片</a></div>
     <p>{{viewer.r.text}}</p><span>{{viewer.r.sample?'示例 · ':''}}{{cnDate(viewer.r.date,true)}}　{{viewer.r.location}}</span></footer>
 </div>

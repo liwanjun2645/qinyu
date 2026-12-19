@@ -28,7 +28,11 @@ export function useIsland(){
   const daily=computed(()=>entries.value.find(r=>r.date===todayKey.value&&r.mood&&!r.sample&&!r.readonly&&(!member.value||!r.couple)))
   const response=computed(()=>responses[moods.indexOf(daily.value?.mood)]||'')
   const gallery=computed(()=>entries.value.filter(e=>e.couple).flatMap(r=>r.photos.map((p,i)=>({r,p,i}))))
-  const timeline=computed(()=>[...events.value.filter(r=>r.date<=todayKey.value&&(!member.value||r.couple||r.system)),...entries.value.filter(e=>e.couple)].sort((a,b)=>b.date.localeCompare(a.date)))
+  const wishes=computed(()=>list('wish'))
+  const capsules=computed(()=>list('capsule'))
+  const plans=computed(()=>[...wishes.value.map(r=>r.doneOn?{...r,date:r.doneOn}:r),...capsules.value])
+  const selectedPlans=computed(()=>plans.value.filter(r=>r.date===selected.value))
+  const timeline=computed(()=>[...plans.value.filter(r=>r.doneOn),...events.value.filter(r=>r.date<=todayKey.value&&(!member.value||r.couple||r.system)),...entries.value.filter(e=>e.couple)].sort((a,b)=>b.date.localeCompare(a.date)))
   const match=(r,fields)=>{
     const query=search.value.toLowerCase().trim().replace(/\s+/g,'')
     const words=fields.map(k=>r[k]).concat(fields.includes('date')?cnDate(r.date,true):[])
@@ -46,7 +50,7 @@ export function useIsland(){
     const base=month.value+'-01',start=addDays(base,-((new Date(base).getUTCDay()+6)%7))
     return Array.from({length:42},(_,i)=>{
       const d=addDays(start,i)
-      return {d,active:d===selected.value,muted:!d.startsWith(month.value),event:monthEvents.value.some(r=>r.on===d),entry:entries.value.some(r=>r.date===d)}
+      return {d,active:d===selected.value,muted:!d.startsWith(month.value),event:monthEvents.value.some(r=>r.on===d),entry:entries.value.some(r=>r.date===d),plan:plans.value.some(r=>r.date===d)}
     })
   })
   const hour=ref(0)
@@ -81,11 +85,15 @@ export function useIsland(){
   function close(){
     if(busy.value)return
     if(viewer.value){viewer.value=null;return}
-    if(draft.value&&!draft.value.readonly&&initial!==JSON.stringify(draft.value)&&!confirm('放弃还没保存的修改吗？'))return
+    if(modal.value!=='plan'&&draft.value&&!draft.value.readonly&&initial!==JSON.stringify(draft.value)&&!confirm('放弃还没保存的修改吗？'))return
     release();modal.value='';draft.value=null;problem.value=''
   }
   function edit(r,only=false){
     if(busy.value)return
+    if((r.kind==='wish'||r.kind==='capsule')&&r.id&&!only){
+      draft.value=rows.value.find(it=>it.id===r.id)||r
+      initial=JSON.stringify(draft.value);problem.value='';modal.value='plan';return
+    }
     if(r.readonly){draft.value=r;initial=JSON.stringify(r);modal.value='detail';return}
     if(r.system){if(r.id==='anniversary')return settings();return info(r)}
     const original=rows.value.find(it=>it.id&&it.id===r.id)||r
@@ -98,6 +106,22 @@ export function useIsland(){
   function newEntry(couple=false,date=todayKey.value){edit({...blank('entry',date),couple})}
   function newBook(){edit({...blank('book'),type:type.value==='全部'?'影视':type.value,state:state.value==='全部'?'在看':state.value})}
   function newEvent(date=selected.value){edit({...blank('event',date),couple:page.value==='story'})}
+  function newPlan(kind,title='',category='约会'){
+    if(!member.value){problem.value='';modal.value='login';return}
+    edit(kind==='wish'?{kind,title,category,couple:true,text:'',date:''}:
+      {kind:'capsule',title,text:'',couple:false,date:addDays(account.serverDay.value,30),photos:[]})
+  }
+  async function act(row){
+    if(busy.value||!member.value)return
+    busy.value=true;problem.value=''
+    try{
+      const updated=await account.act(row)
+      apply(updated)
+      if(modal.value==='plan'){draft.value=updated;initial=JSON.stringify(updated)}
+      if(row.kind==='wish')toast(updated.doneOn?'愿望实现啦，已记入恋爱时间轴':'已放回待实现清单')
+    }catch(e){if(modal.value==='plan')problem.value=e.message;else toast(e.message)}
+    finally{busy.value=false}
+  }
   function mood(m){
     const r=daily.value
     edit(r||blank('entry'),!r||(!r.photos.length&&!r.location&&!r.couple))
@@ -118,6 +142,12 @@ export function useIsland(){
     if(busy.value)return
     const r=draft.value
     problem.value=''
+    if(['wish','capsule'].includes(r.kind)&&!r.title.trim()){problem.value='请先写个标题。';return}
+    if(r.kind==='capsule'){
+      if(!r.text.trim()&&!r.photos.length){problem.value='写几句话，或放进一张照片吧。';return}
+      if(!validDate(r.date)||r.date<=account.serverDay.value){problem.value='请选择明天或更晚的日期。';return}
+      if(!confirm('确定封存到 '+cnDate(r.date,true)+' 吗？封存后不能修改或提前查看。'+(r.couple?'对方现在可以看到标题和开启日。':'仅自己可见。')))return
+    }
     if(r.kind==='entry'&&!r.text.trim()&&!r.mood&&!r.photos.length){problem.value='写点什么、选一个心情，或放一张照片吧。';return}
     if((r.kind==='book'||r.kind==='event')&&!r.title.trim()){problem.value='请先填写名称。';return}
     if(r.kind==='book'){
@@ -135,7 +165,7 @@ export function useIsland(){
       if(r.kind==='event')selected.value=r.date
       if(r.kind==='entry'){filter.value='全部';search.value=''}
       if(r.kind==='book'){state.value='全部';type.value='全部';search.value=''}
-      toast(member.value?(r.couple?'已保存到我们的故事':'已保存到个人空间'):r.sample?'已更新示例':'本次体验已暂存，刷新后清空')
+      toast(r.kind==='capsule'?'时光胶囊已封存':r.kind==='wish'?'已保存到双人愿望清单':member.value?(r.couple?'已保存到我们的故事':'已保存到个人空间'):r.sample?'已更新示例':'本次体验已暂存，刷新后清空')
       release();draft.value=null;modal.value=''
     }catch(e){problem.value=e.message}
     finally{busy.value=false;working.value=''}
@@ -146,7 +176,7 @@ export function useIsland(){
   }
   async function remove(){
     const row=draft.value
-    if(busy.value||!confirm('确认删除这条记录'+(row.photos?.length?'和其中的照片':'')+'吗？删除后无法撤销。'))return
+    if(busy.value||row.readonly||!confirm(row.kind==='capsule'?'永久删除这枚胶囊和里面的照片？'+(row.couple?'双方都将无法再打开它。':'操作无法撤销。'):row.kind==='wish'?'从双方清单和时间轴中删除这条愿望？':'确认删除这条记录'+(row.photos?.length?'和其中的照片':'')+'吗？删除后无法撤销。'))return
     busy.value=true
     try{
       if(member.value)await account.erase(row)
@@ -172,7 +202,8 @@ export function useIsland(){
   async function pick(event){
     const input=event.target,files=Array.from(input.files||[])
     input.value='';problem.value=''
-    if(files.length+draft.value.photos.length>9){problem.value='每篇最多放 9 张照片。';return}
+    const limit=draft.value.kind==='capsule'?3:9
+    if(files.length+draft.value.photos.length>limit){problem.value='最多放 '+limit+' 张照片。';return}
     busy.value=true
     try{
       for(const file of files){working.value='处理照片 '+(draft.value.photos.length+1);draft.value.photos.push(await preparePhoto(file))}
@@ -222,12 +253,12 @@ export function useIsland(){
     finally{busy.value=false;working.value=''}
   }
   function key(e){if(modal.value==='studio')return;if(e.key==='Escape')close();if(viewer.value&&e.key.startsWith('Arrow'))slide(e.key==='ArrowRight'?1:-1)}
-  function exitWarning(e){if(draft.value&&JSON.stringify(draft.value)!==initial){e.preventDefault();e.returnValue=true}}
+  function exitWarning(e){if(modal.value!=='plan'&&draft.value&&!draft.value.readonly&&JSON.stringify(draft.value)!==initial){e.preventDefault();e.returnValue=true}}
   watch(()=>Boolean(modal.value||viewer.value),v=>document.body.classList.toggle('locked',v))
   onMounted(()=>{
     clock();interval=setInterval(clock,30000)
     window.addEventListener('keydown',key);window.addEventListener('beforeunload',exitWarning);document.addEventListener('visibilitychange',clock)
   })
   onBeforeUnmount(()=>{clearInterval(interval);clearTimeout(toastTimer);release();cleanPhotos([]);window.removeEventListener('keydown',key);window.removeEventListener('beforeunload',exitWarning);document.removeEventListener('visibilitychange',clock)})
-  return {account,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}
+  return {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}
 }

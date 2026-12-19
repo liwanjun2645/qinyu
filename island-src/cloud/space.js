@@ -1,4 +1,5 @@
 import {records,unpack,identifier} from './records.js'
+import {initCapsules,capsules,describe,serverDay,plans,capsulePhoto} from './plans.js'
 
 const cookie=(sid,age)=>'__Host-qyspace='+sid+'; Secure; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age
 const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),v=>v.toString(16).padStart(2,'0')).join('')
@@ -64,7 +65,10 @@ export async function space(req,db,path,helpers){
     try{return JSON.parse(body)||{}}catch{return {}}
   }
   const context={...helpers,q,req,read,now,db}
-  if(path==='status'||path==='enter')await init(db,q,token)
+  if(path==='status'||path==='enter'){
+    await init(db,q,token)
+    await initCapsules(db,q)
+  }
   const sid=req.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-qyspace=([0-9a-f]{32})(?:;|$)/)?.[1]
   const key=sid&&await digest(sid)
   const slot=key&&(await q('SELECT slot FROM qy_logins WHERE sid=? AND expires>?',key,now).first())?.slot
@@ -73,14 +77,18 @@ export async function space(req,db,path,helpers){
       const salts=(await q('SELECT salt FROM qy_members ORDER BY slot').all()).results.map(item=>item.salt)
       return reply({slot:0,salts})
     }
-    const {version}=await q('SELECT version FROM qy_clock WHERE id=?',slot).first()
+    const clock=await q('SELECT version FROM qy_clock WHERE id=?',slot).first()
+    const today=serverDay()
+    const version=clock.version+'.'+today
     if(req.headers.get('X-Qy-Version')===slot+'-'+version)return reply({slot,version,unchanged:true})
-    const [items,letters,people]=await db.batch([
+    const [sealed,items,letters,people]=await db.batch([
+      capsules(q,slot,today),
       q('SELECT id,kind,owner,data,rev,updated FROM qy_records WHERE owner=? OR shared=1 ORDER BY updated DESC',slot),
       q('SELECT id,owner,message,created,opened FROM qy_letters ORDER BY created DESC,id DESC'),
       q("SELECT m.slot, m.verifier IS NOT NULL AS active, json_extract(r.data,'$.name') AS name,json_extract(r.data,'$.face') AS face FROM qy_members m LEFT JOIN qy_records r ON r.id='prefs'||m.slot ORDER BY m.slot")
     ])
-    return reply({slot,version,people:people.results,items:items.results.map(r=>unpack(r,slot)),letters:letters.results})
+    const visible=items.results.map(r=>unpack(r,slot))
+    return reply({slot,version,today,people:people.results,items:visible.concat(sealed.results.map(r=>describe(r,slot,today))),letters:letters.results})
   }
   if(path==='enter'&&method==='POST')return slot?fail(409,'changed'):enter(context)
   if(!slot)return fail(401,'signedOut')
@@ -89,5 +97,6 @@ export async function space(req,db,path,helpers){
     await q('DELETE FROM qy_logins WHERE sid=?',key).run()
     return reply({ok:true},200,cookie('',0))
   }
-  return records(path,method,slot,req,context)
+  if(method==='POST'&&['seal','unseal','discard','wish','fulfill'].includes(path))return plans(path,slot,context)
+  return records(path,method,slot,req,{...context,capsulePhoto})
 }

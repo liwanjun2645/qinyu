@@ -2,6 +2,7 @@ import {mount,flushPromises} from '@vue/test-utils'
 import {expect,beforeEach,afterEach,vi,test} from 'vitest'
 import App from '../src/App.vue'
 import Share from '../src/Share.vue'
+import PlanSheet from '../src/PlanSheet.vue'
 import QRCode from 'qrcode'
 import {giftDay,together,examples,today,blank,eventsWithSystem} from '../src/model.js'
 import {persist,cleanPhotos} from '../src/client'
@@ -38,6 +39,29 @@ test('no account needed, local changes end on page close',async()=>{
   w.unmount();await enter()
   expect(w.text()).not.toContain('测试新心情')
   expect(localStorage.length).toBe(0)
+})
+test('访客能浏览愿望和胶囊入口，写入前须登录双人空间',async()=>{
+  await enter()
+  await click('nav button:nth-child(4)')
+  await click('.plan-links .wish-link')
+  await click('.wish-starters button')
+  expect(w.find('.access-form').exists()).toBe(true)
+  await click('.sheet-head .icon')
+  await click('.back-plan')
+  await click('.plan-links .capsule-link')
+  await click('.create-plan')
+  expect(w.find('.access-form').exists()).toBe(true)
+  expect(w.find('.plan-form').exists()).toBe(false)
+})
+test('胶囊的一年后按公历算，遇到闰日回落至二月底',async()=>{
+  for(const [day,next] of [['2027-06-19','2028-06-19'],['2028-02-29','2029-02-28']]){
+    const item={kind:'capsule',couple:false,date:'',title:'',text:'',photos:[]}
+    w=mount(PlanSheet,{props:{day,item,since:'2024-09-23'}})
+    expect(w.get('.audience button').attributes('aria-pressed')).toBe('true')
+    await w.findAll('.quick-date button').find(b=>b.text()==='一年后').trigger('click')
+    expect(item.date).toBe(next)
+    w.unmount();w=null
+  }
 })
 test('album, pet gallery, interest status and calendar',async()=>{
   await enter();await click('.book .step')

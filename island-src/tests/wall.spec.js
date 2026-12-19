@@ -1,6 +1,6 @@
 // @vitest-environment node
 import {DatabaseSync} from 'node:sqlite'
-import {afterEach,beforeEach,expect,test} from 'vitest'
+import {afterEach,beforeEach,expect,test,vi} from 'vitest'
 import worker from '../cloud/wall.js'
 
 let sqlite,db
@@ -28,7 +28,7 @@ beforeEach(()=>{
     batch(queries){return queries.map(q=>q.all())}
   }
 })
-afterEach(()=>sqlite.close())
+afterEach(()=>{vi.useRealTimers();sqlite.close()})
 function send(path,method='GET',cookie='',body,custom={}){
   const headers={cookie,origin,'X-Qingyu':'wall',...custom}
   if(body){
@@ -157,4 +157,71 @@ test('只显示对方昵称和头像，读信和撤回分别受收件人和作�
   expect((await snapshot(a)).letters[0].opened).toBeGreaterThan(0)
   await as(1,a.cookie,'recall',{id})
   expect((await snapshot(b)).letters).toEqual([])
+})
+
+test('愿望只有作者能编辑或删除，双方都能完成或撤销，过期操作会被拒绝',async()=>{
+  const a=await activate(1),b=await activate(2)
+  const wish={id,date:'',category:'旅行',title:'去看看海',text:'和你一起',doneOn:'1999-01-01'}
+  const saved=await (await as(1,a.cookie,'wish',wish)).json()
+  expect(saved.doneOn).toBeUndefined()
+  expect((await snapshot(b)).items[0].title).toBe(wish.title)
+  expect((await as(2,b.cookie,'wish',saved)).status).toBe(409)
+  expect((await as(2,b.cookie,'remove',saved)).status).toBe(409)
+  const done=await (await as(2,b.cookie,'fulfill',{...saved,done:true})).json()
+  expect(done.by).toBe(2)
+  expect(done.doneOn).toBe((await snapshot(a)).today)
+  expect((await as(1,a.cookie,'fulfill',{...saved,done:true})).status).toBe(409)
+  const updated=await (await as(1,a.cookie,'wish',{...done,title:'一起去海边',doneOn:null})).json()
+  expect(updated.doneOn).toBe(done.doneOn)
+  const undo=await (await as(1,a.cookie,'fulfill',{...updated,done:false})).json()
+  expect(undo.doneOn).toBeNull()
+  expect((await as(1,a.cookie,'remove',undo)).status).toBe(200)
+  expect((await snapshot(b)).items).toHaveLength(0)
+})
+test('北京时间跨日，双方独立开启，正文和照片不随未开启的记录返回',async()=>{
+  vi.useFakeTimers({toFake:['Date']})
+  vi.setSystemTime(new Date('2027-06-18T15:59:59Z'))
+  const a=await activate(1),b=await activate(2)
+  const pic='a'.repeat(32),cid='cap'+id,picture='picture/'+cid+'/'+pic
+  const item={id:cid,title:'第1000天',date:'2027-06-19',text:'只在那天拆开',photos:[{id:pic}],couple:true}
+  expect((await as(1,a.cookie,picture,bytes)).status).toBe(200)
+  expect((await as(1,a.cookie,'seal',{...item,date:'2027-06-18'})).status).toBe(400)
+  expect((await as(2,b.cookie,'seal',item)).status).toBe(409)
+  const sealed=await (await as(1,a.cookie,'seal',item)).json()
+  expect(sealed.ready).toBe(false)
+  expect(sealed.text).toBeUndefined()
+  const before=await snapshot(a)
+  for(const u of [a,b]){
+    const data=JSON.stringify(await snapshot(u))
+    expect(data).not.toContain(item.text)
+    expect(data).not.toContain(pic)
+    expect((await as(u.slot,u.cookie,'unseal',{id:cid,today:'2090-01-01'})).status).toBe(403)
+    expect((await as(u.slot,u.cookie,picture)).status).toBe(404)
+  }
+  vi.setSystemTime(new Date('2027-06-18T16:00:00Z'))
+  const now=await (await as(1,a.cookie,'status',null,{'X-Qy-Version':'1-'+before.version})).json()
+  expect(now.items[0].ready).toBe(true)
+  expect(now.items[0].text).toBeUndefined()
+  const opened=await (await as(2,b.cookie,'unseal',{id:cid})).json()
+  expect(opened.text).toBe(item.text)
+  expect((await as(2,b.cookie,picture)).status).toBe(200)
+  expect((await as(1,a.cookie,picture)).status).toBe(404)
+  expect((await snapshot(a)).items[0].text).toBeUndefined()
+  expect((await as(2,b.cookie,'discard',{id:cid})).status).toBe(404)
+  expect((await as(1,a.cookie,'discard',{id:cid})).status).toBe(200)
+  expect((await as(2,b.cookie,picture)).status).toBe(404)
+  expect(sqlite.prepare('SELECT COUNT(*) n FROM qy_pictures').get().n).toBe(0)
+})
+test('私人胶囊不暴露标题、内容或活动，旧的双人账户保留原有身份',async()=>{
+  const a=await activate(1),b=await activate(2)
+  sqlite.exec('DROP TABLE qy_capsules')
+  const before=await snapshot(b)
+  const item={id:'cap'+id,title:'写给自己',text:'仅本人',date:'2099-01-01',photos:[],couple:false}
+  expect((await as(1,a.cookie,'seal',item)).status).toBe(200)
+  expect((await snapshot(a)).items[0].title).toBe(item.title)
+  expect((await snapshot(b)).version).toBe(before.version)
+  expect((await snapshot(b)).items).toHaveLength(0)
+  expect((await as(2,b.cookie,'unseal',item)).status).toBe(404)
+  expect((await as(0,'','unseal',item)).status).toBe(401)
+  expect((await as(2,b.cookie,'discard',item)).status).toBe(404)
 })

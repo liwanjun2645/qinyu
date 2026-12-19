@@ -37,13 +37,14 @@ export function unpack(row,slot){
   return result
 }
 
-export async function records(path,method,slot,req,{q,fail,reply,headers,read}){
-  const picture=path.match(/^picture\/([a-f0-9]{32})\/([a-f0-9]{32})$/)
+export async function records(path,method,slot,req,{q,fail,reply,headers,read,capsulePhoto}){
+  const picture=path.match(/^picture\/((?:cap)?[a-f0-9]{32})\/([a-f0-9]{32})$/)
   if(picture){
     const [,parent,id]=picture
     if(method==='GET'){
       // The parent must still be visible and reference this exact picture.
-      const row=await q("SELECT p.photo FROM qy_pictures p JOIN qy_records r ON p.parent=r.id AND p.owner=r.owner WHERE p.id=? AND p.parent=? AND (r.owner=? OR r.shared=1) AND EXISTS (SELECT 1 FROM json_each(r.data,'$.photos') WHERE json_extract(value,'$.id')=p.id)",id,parent,slot).first()
+      const row=parent.startsWith('cap')?await capsulePhoto(q,slot,parent,id):
+        await q("SELECT p.photo FROM qy_pictures p JOIN qy_records r ON p.parent=r.id AND p.owner=r.owner WHERE p.id=? AND p.parent=? AND (r.owner=? OR r.shared=1) AND EXISTS (SELECT 1 FROM json_each(r.data,'$.photos') WHERE json_extract(value,'$.id')=p.id)",id,parent,slot).first()
       return row?new Response(new Uint8Array(row.photo),{headers:{...headers,'Content-Type':'image/jpeg'}}):fail(404,'missing')
     }
     if(method==='PUT'){
