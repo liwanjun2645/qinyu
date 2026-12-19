@@ -27,6 +27,7 @@ const line=computed(()=>{
     <button class="open-mail" @click="$emit('open')"><Mail :size="18"/>悄悄话<b v-if="unread">{{unread}}</b></button>
   </div>
   <button v-else class="open-space" @click="$emit('open')" :disabled="checking">
-    <Heart :size="16" fill="#ffb2aa"/>双人空间 <span class="end">{{checking?'正在连接…':offline?'重新连接':'登录或首次开通'}}</span><ChevronRight :size="16"/>
+    <span class="pair"><Portrait face="white" mood="开心"/><Heart :size="13" fill="currentColor"/><Portrait face="gold" mood="开心"/></span>
+    双人空间 <span class="end">{{checking?'正在连接…':offline?'重新连接':'登录或首次开通'}}</span><ChevronRight :size="16"/>
   </button>
 </template>

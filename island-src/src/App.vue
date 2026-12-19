@@ -25,6 +25,7 @@ import PlanLinks from './PlanLinks.vue'
 import PlanBook from './PlanBook.vue'
 import PlanSheet from './PlanSheet.vue'
 import './plans.css'
+import {useMotion} from './motion'
 const {slot,partner,unread,checking,offline}=account
 const {serverDay}=account
 const note=ref('')
@@ -68,6 +69,8 @@ const isPets=computed(()=>page.value==='books'&&section.value==='猫狗图鉴')
 const isForm=computed(()=>['entry','book','event','prefs'].includes(modal.value))
 const activePhoto=computed(()=>viewer.value?.r.photos[viewer.value.i])
 const heading=computed(()=>nav.find(t=>t[0]===page.value)?.[1])
+const tab=computed(()=>nav.findIndex(t=>t[0]===page.value))
+const {content,scrolled,light,beginDrag,dragSheet,finishDrag}=useMotion({tab,detail:planMode,close,busy,modal})
 const entryCount=computed(()=>entries.value.filter(r=>!r.sample&&!r.readonly).length)
 const studio=shallowRef()
 const allPhotos=computed(()=>entries.value.flatMap(r=>r.photos.map((p,i)=>({p,r,i}))))
@@ -122,11 +125,11 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
 <Study v-if="passage" :passage="passage" @choose="choosePassage" @leave="leaveStudy"/>
 <Welcome v-else-if="screen==='gift'" :letter="prefs.letter" :days="days" @enter="enter"/>
 <template v-else>
-  <header class="topbar">
+  <header class="topbar" :class="{scrolled,light}">
     <div class="wrap row">
       <button class="wordmark" @click="jump('home')" aria-label="晴屿首页"><img src="/island.svg" alt=""><b>晴屿</b><span>Her Little Island</span></button>
-      <nav aria-label="小岛导航">
-        <button v-for="[id,label,short,icon] in nav" :key="id" :aria-label="label" :class="{active:page===id}" @click="jump(id)"><component :is="icon" :size="20" :stroke-width="page===id?2.35:1.9"/><span>{{label}}</span><em>{{short}}</em></button>
+      <nav aria-label="小岛导航" :style="{'--tab-index':tab}">
+        <button v-for="[id,label,short,icon] in nav" :key="id" :aria-label="label" :aria-current="page===id?'page':undefined" :class="{active:page===id}" @click="jump(id)"><component :is="icon" :size="20" :stroke-width="page===id?2.15:1.85"/><span>{{label}}</span><em>{{short}}</em></button>
       </nav>
       <button class="trial-chip end" @click="personal">{{slot?'个人空间':'体验版'}}</button>
       <button class="music-toggle" :aria-pressed="playing" :aria-label="playing?'暂停音乐':'播放音乐'" @click="toggle">
@@ -136,23 +139,37 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
       <button class="avatar" aria-label="个人空间" @click="personal"><Portrait v-if="slot" :face="prefs.face" :mood="daily?.mood"/><Cat v-else :mood="daily?.mood"/><i v-if="unread.length" class="unread-dot"/></button>
     </div>
   </header>
-  <main class="wrap">
+  <main ref="content" class="wrap" :class="'view-'+page">
     <template v-if="page==='home'">
       <section class="hero">
-        <div class="today"><CalendarDays :size="17"/>{{cnDate(todayKey,true)}}　{{week(todayKey)}}</div>
-        <h1>{{greeting}}，{{prefs.name}} <Sun class="sun" :size="34" stroke-width="2.1"/></h1>
-        <button class="love-day" @click="jump('story')"><Heart :size="20"/>我们在一起的第 <strong>{{days}}</strong> 天</button>
+        <div class="today"><Sun :size="18"/>{{cnDate(todayKey,true)}}<i/>{{week(todayKey)}}</div>
+        <h1 :class="{long:prefs.name.length>4}">{{greeting}}，<wbr>{{prefs.name}}</h1>
+        <button class="love-day" @click="jump('story')"><Heart :size="16"/>在一起的第 <strong>{{days}}</strong> 天<ChevronRight :size="14"/></button>
         <button class="day-pups" aria-label="和小狗一起看我们的故事" @click="jump('story')"><img src="/art/friends.svg" alt="靠在一起的小白和小金毛"/></button>
         <button class="primary" @click="newEntry()"><Camera :size="20"/>记录生活</button>
       </section>
     </template>
     <Companion v-if="page==='home'" :slot="slot" :unread="unread.length" :mood="daily?.mood" :offline="offline" :checking="checking" @open="openSpace"/>
     <button class="offline" v-if="slot&&offline" @click="account.sync()">云端连接中断，点此重试</button>
+      <div v-if="page!=='home'&&!planMode" class="page-heading row"><h1 :class="{'story-title':page==='story'}">{{isPets?'猫狗图鉴':heading}}</h1><button v-if="!isPets" class="primary end" @click="createForPage"><Plus :size="20"/>{{({books:'添加收藏',calendar:'纪念日',story:'共同回忆',diary:'写记录'})[page]}}</button></div>
+      <template v-if="page==='story'&&!planMode">
+        <section class="story-hero">
+          <div class="puppy-print">
+            <img src="/art/valentine.svg" alt="小金毛抱住捧着爱心的小白">
+            <em>To my love</em>
+          </div>
+          <span><Heart class="pink" :size="19" fill="currentColor"/>我们在一起</span>
+          <b>第 <strong>{{days}}</strong> 天</b>
+          <button @click="settings">{{cnDate(prefs.since,true)}} 至今 <PenLine :size="15"/></button>
+        </section>
+        <PlanLinks :wishes="wishes" :capsules="capsules" @browse="browsePlans"/>
+        <div class="tabs story-tabs" :class="{second:view==='恋爱时间轴'}"><button v-for="s in ['情侣相册','恋爱时间轴']" :key="s" :aria-pressed="view===s" @click="view=s" :class="{active:view===s}">{{s}}</button><button @click="openSpace">悄悄话{{unread.length?' · '+unread.length:''}}</button></div>
+      </template>
     <MusicWall :visible="page==='home' || (page==='story' && view==='情侣相册')" :samples="prefs.samples" />
     <template v-if="page==='home'">
       <div class="dashboard">
         <section class="panel mood-home">
-          <div class="panel-heading"><h2><Sun class="gold"/>今天心情怎么样？</h2><button @click="go('diary','心情')">心情日记<ChevronRight/></button></div>
+          <div class="panel-heading"><h2>今天心情怎么样？</h2><button @click="go('diary','心情')">心情日记<ChevronRight/></button></div>
           <div class="moods"><button v-for="m in moods" :key="m" :class="{chosen:m===daily?.mood}" @click="mood(m)"><Cat :mood="m"/>{{m}}</button></div>
           <button v-if="daily" class="cat-reply" @click="mood()">{{response}} <PenLine :size="16"/></button>
         </section>
@@ -186,7 +203,6 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
     </template>
     <template v-else>
       <PlanBook v-if="planMode" :wishes="wishes" :capsules="capsules" :slot="slot" :partner="partner" :busy="busy" :day="serverDay" :wish="view==='愿望清单'" @create="newPlan" @choose="edit" @act="act" @back="go('story')"/>
-      <div v-else class="page-heading row"><h1 :class="{'story-title':page==='story'}">{{isPets?'猫狗图鉴':heading}}</h1><button v-if="!isPets" class="primary end" @click="createForPage"><Plus :size="20"/>{{({books:'添加收藏',calendar:'纪念日',story:'共同回忆',diary:'写记录'})[page]}}</button></div>
       <template v-if="page==='diary'">
         <div class="row tools">
           <div class="chips diary-filters"><button v-for="f in ['全部','照片','心情','收藏','灵感']" :key="f" :class="{chosen:f===filter}" @click="filter=f">{{f}}</button></div>
@@ -199,7 +215,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         <div v-if="!journals.length" class="panel empty"><NotebookPen/>{{filter==='收藏'?'打开一张照片，点爱心收藏。':filter==='灵感'?'写记录时添加照片，就能记下修图灵感。':'还没有符合条件的记录。'}}<button class="soft" @click="filter==='心情'?mood():newEntry()">{{filter==='心情'?'记录心情':'记录生活'}}</button></div>
       </template>
       <template v-if="page==='books'">
-        <div class="tabs"><button v-for="s in ['兴趣收藏','猫狗图鉴']" :class="{active:section===s}" @click="section=s" :key="s"><component :is="s==='兴趣收藏'?BookHeart:PawPrint" :size="19"/>{{s}}</button></div>
+        <div class="tabs" :class="{second:isPets}"><button v-for="s in ['兴趣收藏','猫狗图鉴']" :class="{active:section===s}" :aria-pressed="section===s" @click="section=s" :key="s"><component :is="s==='兴趣收藏'?BookHeart:PawPrint" :size="19"/>{{s}}</button></div>
         <Pets v-if="isPets" :likes="preferences" :busy="busy" @change="like"/>
         <template v-else>
           <div class="row tools">
@@ -214,17 +230,6 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         </template>
       </template>
       <template v-if="page==='story'&&!planMode">
-        <section class="story-hero">
-          <div class="puppy-print">
-            <img src="/art/valentine.svg" alt="小金毛抱住捧着爱心的小白">
-            <em>To my love</em>
-          </div>
-          <span><Heart class="pink" :size="19" fill="currentColor"/>我们在一起</span>
-          <b>第 <strong>{{days}}</strong> 天</b>
-          <button @click="settings">{{cnDate(prefs.since,true)}} 至今 <PenLine :size="15"/></button>
-        </section>
-        <PlanLinks :wishes="wishes" :capsules="capsules" @browse="browsePlans"/>
-        <div class="tabs story-tabs"><button v-for="s in ['情侣相册','恋爱时间轴']" :key="s" @click="view=s" :class="{active:view===s}">{{s}}</button><button @click="openSpace">悄悄话{{unread.length?' · '+unread.length:''}}</button></div>
         <template v-if="view==='情侣相册'">
           <Album :photos="gallery" @select="openAlbum" @make="make"/>
           <div v-if="!gallery.length" class="panel empty"><Images/>在照片记录里勾选「加入我们的故事」就能在这里看到啦。<button class="soft" @click="newEntry(true)">添加回忆</button></div>
@@ -272,9 +277,10 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
   </main>
 </template>
 <Studio v-if="modal==='studio'" v-bind="studio" :pool="allPhotos" :since="prefs.dateChosen?prefs.since:''" @close="closeStudio" @use="usePrint"/>
-<div class="veil" v-else-if="modal" @click.self="close">
+<Transition name="drawer">
+<div class="veil" v-if="modal&&modal!=='studio'" @click.self="close">
   <section class="sheet" role="dialog" aria-modal="true" :aria-label="title">
-    <header class="sheet-head row"><h2>{{title}}</h2><span class="sample" v-if="draft?.sample">示例</span><button class="icon end" aria-label="关闭" :disabled="busy" @click="close"><X/></button></header>
+    <header class="sheet-head row" @pointerdown="beginDrag" @pointermove="dragSheet" @pointerup="finishDrag" @pointercancel="finishDrag($event,true)" @lostpointercapture="finishDrag($event,true)"><h2>{{title}}</h2><span class="sample" v-if="draft?.sample">示例</span><button class="icon end" aria-label="关闭" :disabled="busy" @click="close"><X/></button></header>
     <PlanSheet v-if="['wish','capsule','plan'].includes(modal)" :item="draft" :day="serverDay" :since="prefs.since" :partner="partner" :slot="slot" :busy="busy" :detail="modal==='plan'" :problem="problem" :working="working" @pick="pick" @remove-photo="removePhoto" @remove="remove" @edit="edit" @act="act" @save="save" @see="see"/>
     <SignIn v-if="modal==='login'" :busy="busy" :problem="problem" @clear="problem=''" @submit="account.enter"/>
     <Letters v-if="modal==='inbox'&&slot" v-model="note" :account="account" :busy="busy" :problem="problem"/>
@@ -372,6 +378,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
     </form>
   </section>
 </div>
+</Transition>
 <div v-if="viewer" class="viewer" role="dialog" aria-label="查看照片">
   <div class="row"><button aria-label="关闭照片" class="icon" @click="close"><X/></button><span>{{viewer.pos+1}} / {{viewer.sequence.length}}</span><button v-if="viewer.r.kind==='entry'&&!viewer.r.readonly" aria-label="收藏照片" :aria-pressed="activePhoto.favorite" class="icon" @click="favorite" :disabled="busy"><Heart :class="{pink:activePhoto.favorite}" :fill="activePhoto.favorite?'currentColor':'none'"/></button><span v-else>{{viewer.r.kind==='capsule'?'胶囊':'共享'}}</span></div>
   <div class="full-photo" @touchstart="startTouch" @touchend="endTouch">

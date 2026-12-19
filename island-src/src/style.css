@@ -30,7 +30,8 @@ textarea{resize:vertical;display:block}
 .gold{color:#f7b745!important}
 .primary,.soft,.icon,.delete{justify-content:center;font-weight:550;white-space:nowrap;flex:none;border-radius:100px;min-height:44px;transition:background .2s,box-shadow .2s}
 .primary{color:white;background:var(--sea);border:1.6px solid var(--ink);padding:0 22px;min-height:47px;box-shadow:0 2px 0 var(--ink)}
-.primary:hover{background:#285fa5}.primary:active{box-shadow:none;transform:translateY(2px)}
+@media(hover:hover){.primary:hover{background:#285fa5}}
+.primary:active{box-shadow:none;transform:translateY(2px)}
 .soft{color:#226eba;background:var(--tint);padding:0 16px;font-size:.925rem;min-height:41px;gap:6px}
 .icon{width:42px;height:42px;min-height:42px;color:#617f9b}
 .icon:hover,.soft:hover{background:#dbedff}

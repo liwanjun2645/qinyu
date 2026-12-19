@@ -32,7 +32,7 @@ const {playing,toggle,unavailable:failed}=inject('music')
   </div>
   <div v-else class="letter-outer">
     <article class="paper">
-      <Heart class="pink" fill="currentColor" :size="21"/>
+      <div class="letter-seal"><Heart fill="currentColor" :size="18"/></div>
       <div class="handwritten">{{loading?'正在取信…':letter}}</div>
       <div class="letter-end">
         <img src="/art/friends.svg" alt="一起靠在花丛里的小白和小金毛">
@@ -60,7 +60,7 @@ const {playing,toggle,unavailable:failed}=inject('music')
 .music[aria-pressed=true]{background:#ffe59e}
 .open-button{position:relative;gap:12px;padding:0 34px;height:clamp(52px,6.65vh,62px);font-size:1.12rem;font-weight:600;letter-spacing:.13em;background:var(--sea);color:white}
 @media(hover:hover){.music:hover,.open-button:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}}
-.music:active,.open-button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.music:active,.open-button:active{box-shadow:0 2px 8px #20457520}
 .intro{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   min-height:100vh;min-height:100svh;padding:calc(8vh + env(safe-area-inset-top)) 0 17vh;
