@@ -1,10 +1,12 @@
 <script setup>
 import {computed,inject,onBeforeUnmount,ref,watch} from 'vue'
-import {ImagePlus,Play,Pause,ChevronRight,ChevronLeft,Cloud,CloudCheck,Music2,RefreshCw,X,LockKeyhole,Trash2,Download,Heart,Disc3,Camera} from 'lucide-vue-next'
+import {ImagePlus,Play,Pause,ChevronRight,ChevronLeft,Cloud,CloudCheck,Search,RefreshCw,X,LockKeyhole,Trash2,Download,Heart,Disc3,Camera} from 'lucide-vue-next'
 import {useWall} from './wall'
+import SongPicker from './SongPicker.vue'
+import Soundtrack from './Soundtrack.vue'
 import {shanghai,cnDate} from './model'
 const props=defineProps({samples:Boolean,visible:Boolean})
-const {playing,toggle,play,pause}=inject('music')
+const {playing,loading,play,pause}=inject('music')
 const {connected,status,busy,issue,message,photos,pending,saved,clearBackup,add,access,remove,refresh,sendLocal,backup,today}=useWall()
 const example=['us','shore','sunset'].map(id=>({id,url:'/sample/'+id+'.jpg',sample:true}))
 const list=computed(()=>photos.value.length?photos.value:props.samples?example:[])
@@ -29,7 +31,7 @@ function stop(){
 function slideshow(){
   if(sliding.value)return stop()
   if(!list.value.length)return
-  if(!playing.value){ownsSound=true;play()}
+  if(!playing.value&&!loading.value){ownsSound=true;play()}
   sliding.value=true
   interval=setInterval(()=>step(1),4600)
 }
@@ -44,6 +46,10 @@ function open(panel='show',animate=false){
   }
   if(panel==='cloud')refresh(true)
   if(animate)slideshow()
+}
+function songSelected(){
+  mode.value='show'
+  ownsSound=sliding.value
 }
 function close(){
   if(busy.value)return
@@ -81,7 +87,7 @@ function swipe(e){
   if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy))step(dx>0?-1:1)
 }
 function key(e){
-  if(mode.value!=='show')return
+  if(mode.value!=='show'||e.target?.tagName==='INPUT')return
   if(e.key==='ArrowLeft')step(-1)
   if(e.key==='ArrowRight')step(1)
 }
@@ -95,7 +101,9 @@ onBeforeUnmount(()=>{
 <template>
   <section v-show="visible" class="wall-card" aria-label="音乐相册">
     <div class="wall-intro">
-      <button class="wall-title" @click="open()"><Disc3 :class="{spin:playing}" :size="22"/>音乐相册<ChevronRight :size="16"/></button>
+      <div class="wall-name"><button class="wall-title" @click="open()"><Disc3 :class="{spin:playing}" :size="22"/>音乐相册<ChevronRight :size="16"/></button>
+        <button class="find-music" @click="open('songs')"><Search :size="14"/>搜歌</button>
+      </div>
       <button class="wall-lock" @click="open('cloud')"><CloudCheck v-if="connected" :size="15"/><LockKeyhole v-else :size="13"/>{{label}} · {{connected?photos.length+' 张':'连接另一半'}}</button>
       <div class="wall-controls">
         <button class="wall-add" @click="upload"><ImagePlus :size="16"/>{{connected?'添加并同步':'添加照片'}}</button>
@@ -116,9 +124,10 @@ onBeforeUnmount(()=>{
         <button class="icon" :disabled="!!busy" :aria-label="mode==='show'?'关闭相册':'返回相册'" @click="mode==='show'?close():(mode='show',code='',clearBackup())">
           <X v-if="mode==='show'" :size="22"/><ChevronLeft v-else/>
         </button>
-        <h2>{{mode==='show'?'音乐相册':'相册同步'}}</h2>
+        <h2>{{mode==='show'?'音乐相册':mode==='songs'?'选择配乐':'相册同步'}}</h2>
         <button v-if="mode==='show'" class="cloud-state end" :disabled="!!busy" @click="stop();open('cloud')"><Cloud :size="17"/>{{label}}</button>
-        <button v-else class="icon end" :disabled="!!busy" @click="refresh(true)" aria-label="刷新连接"><RefreshCw :size="18"/></button>
+        <button v-else-if="mode==='cloud'" class="icon end" :disabled="!!busy" @click="refresh(true)" aria-label="刷新连接"><RefreshCw :size="18"/></button>
+        <button v-else class="icon end" aria-label="关闭相册" @click="close"><X :size="20"/></button>
       </div>
       <div v-if="opened&&mode==='show'" class="wall-main">
         <template v-if="current">
@@ -140,17 +149,17 @@ onBeforeUnmount(()=>{
           <div class="wall-strip" v-if="list.length>1">
             <button v-for="(p,i) in list" :key="p.id" :aria-label="'第 '+(i+1)+' 张照片'" :aria-pressed="current.id===p.id" @click="choose(i)"><img :src="p.url" loading="lazy" alt=""></button>
           </div>
-          <div class="wall-transport">
-            <button :aria-label="playing?'关闭配乐':'开启配乐'" :aria-pressed="playing" @click="toggle"><Music2 :size="17"/>海风小调</button>
-            <button class="soft" @click="slideshow"><Pause v-if="sliding" :size="16"/><Play v-else :size="16"/>{{sliding?'暂停放映':'音乐放映'}}</button>
-          </div>
         </template>
         <div v-else class="wall-empty"><Camera :size="36"/><p>把喜欢的瞬间放进相册</p></div>
-        <button class="primary" :disabled="!!busy" @click="upload"><ImagePlus :size="19"/>{{connected?'添加并同步':'添加到本机'}}</button>
+        <Soundtrack @pick="open('songs')" :busy="!!busy"/>
+        <div class="wall-transport">
+          <button v-if="current" class="soft" @click="slideshow"><Pause v-if="sliding" :size="16"/><Play v-else :size="16"/>{{sliding?'暂停放映':'音乐放映'}}</button>
+          <button class="primary" :disabled="!!busy" @click="upload"><ImagePlus :size="18"/>{{connected?'添加并同步':'添加到本机'}}</button>
+        </div>
         <small v-if="connected&&pending.length"><button :disabled="!!busy" @click="sendLocal">将本机 {{pending.length}} 张也同步给另一半</button></small>
         <small v-else>{{connected?'新照片自动同步到双方设备':'照片保存在当前浏览器，清理数据前请备份'}}</small>
       </div>
-      <div v-else-if="opened" class="sync-settings">
+      <div v-else-if="opened&&mode==='cloud'" class="sync-settings">
         <div class="wall-cloud"><CloudCheck v-if="connected"/><LockKeyhole v-else/></div>
         <h3>{{connected?'已连接共享相册':'两个人的音乐相册'}}</h3>
         <p v-if="connected">双方都可以查看、添加和删除共享照片。打开页面时自动更新，停留期间每 20 秒检查一次。</p>
@@ -175,6 +184,7 @@ onBeforeUnmount(()=>{
         </template>
         <button v-if="connected" class="unlink" :disabled="!!busy" @click="connect">在这台设备上退出</button>
       </div>
+      <SongPicker v-if="opened" v-show="mode==='songs'" @selected="songSelected"/>
       <div v-if="busy||issue||message" class="wall-feedback" role="status">
         {{busy||message}} <span v-if="!busy&&issue">{{issue}}</span>
       </div>

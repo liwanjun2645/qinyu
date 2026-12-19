@@ -2,8 +2,8 @@ import {computed,onBeforeUnmount,onMounted,ref,shallowRef} from 'vue'
 import {zipSync} from 'fflate'
 import {today} from './model'
 
-// The only local store is for explicitly added music album photos. A local
-// photo never leaves this browser until its owner asks to share it.
+// The photo store is separate from the device's soundtrack library.
+// A local photo never leaves this browser until its owner asks to share it.
 function localStore(operation){
   return new Promise((resolve,reject)=>{
     if(!window.indexedDB)return reject(Error('无法使用本机存储，请用普通浏览模式打开。'))
@@ -16,6 +16,23 @@ function localStore(operation){
       tx.onabort=()=>{db.close();reject(Error('保存失败，请检查浏览器的可用空间。'))}
       const task=operation(tx.objectStore('photos'))
       tx.oncomplete=()=>{db.close();resolve(task.result)}
+    }
+  })
+}
+// No music files, listening history or search terms go into the shared D1 album.
+export function soundStore(action,record){
+  return new Promise((resolve,reject)=>{
+    const req=window.indexedDB.open('qingyu-soundtracks',1)
+    req.onupgradeneeded=()=>req.result.createObjectStore('tracks',{keyPath:'id'})
+    req.onerror=()=>reject(req.error)
+    req.onsuccess=()=>{
+      const db=req.result
+      try{
+        const tx=db.transaction('tracks',action==='list'?'readonly':'readwrite'),store=tx.objectStore('tracks')
+        const job=action==='list'?store.getAll():action==='drop'?store.delete(record):store.put(record)
+        tx.oncomplete=()=>resolve(job.result)
+        tx.onabort=()=>reject(tx.error)
+      }catch(e){reject(e)}finally{db.close()}
     }
   })
 }
@@ -51,8 +68,10 @@ export async function wallPhoto(file){
   }
 }
 
-export async function request(path,method='GET',body,jpeg=false,extra={}){
+export async function request(path,method='GET',body,jpeg=false,extra={},signal){
   const ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),30000)
+  const cancel=()=>ctrl.abort()
+  signal?.addEventListener('abort',cancel,{once:true})
   try{
     const r=await fetch('/wall/'+path,{method,body,credentials:'same-origin',redirect:'error',
       signal:ctrl.signal,cache:'no-store',headers:{'X-Qingyu':'wall',...extra}})
@@ -61,7 +80,7 @@ export async function request(path,method='GET',body,jpeg=false,extra={}){
     const data=await r.json()
     if(!r.ok)throw Error(data.error)
     return data
-  }finally{clearTimeout(limit)}
+  }finally{clearTimeout(limit);signal?.removeEventListener('abort',cancel)}
 }
 export function useWall(){
   const local=shallowRef([]),cloud=shallowRef([])
