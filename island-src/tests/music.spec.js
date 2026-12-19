@@ -35,8 +35,14 @@ test('搜索只返回公开可播放曲目，去重并过滤受限歌曲和失�
   expect(fetch).toHaveBeenCalledTimes(4)
   for(const [url,init] of fetch.mock.calls){
     expect(['music.163.com','api.audius.co']).toContain(new URL(url).hostname)
+    expect(init.redirect).toBe('manual')
     for(const key of ['cookie','authorization','origin'])expect(new Headers(init.headers).has(key)).toBe(false)
   }
+})
+test('曲库返回重定向时不会继续向别的网址发送请求',async()=>{
+  fetch.mockImplementation(()=>redirect('https://elsewhere.test/'))
+  expect((await find('piano')).status).toBe(503)
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
 test('一方离线时仍能选择另一方的歌曲，均离线时报告错误',async()=>{
   fetch.mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce(Response.json({data:[aud]}))

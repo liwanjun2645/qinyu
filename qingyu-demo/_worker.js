@@ -302,8 +302,11 @@ var limited = (value, n = 90) => typeof value === "string" ? value.trim().slice(
 var length = (n) => Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
 var clean = (list) => [...new Map(list.filter((t) => t.title && t.artist).map((t) => [t.id, t])).values()];
 async function metadata(url, signal) {
-  const r = await fetch(url, { signal, redirect: "error", headers: { Accept: "application/json, text/plain" } });
-  if (!r.ok) throw Error("catalog");
+  const r = await fetch(url, { signal, redirect: "manual", headers: { Accept: "application/json, text/plain" } });
+  if (!r.ok) {
+    await r.body?.cancel();
+    throw Error("catalog");
+  }
   return r.json();
 }
 async function audius(query, signal) {
