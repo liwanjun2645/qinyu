@@ -1,0 +1,133 @@
+.dashboard .novel-link,.novel-banner{
+  display:flex;position:relative;isolation:isolate;flex-direction:column;align-items:flex-start;justify-content:center;
+  width:100%;padding:16px 6%;overflow:hidden;text-align:left;border-radius:var(--radius);
+  background:radial-gradient(ellipse at 74% 30%,#fff9e6a8 0%,transparent 38%),linear-gradient(120deg,#e2eeff 12%,#dedfff 63%,#ffebda);
+  color:#273d68;box-shadow:var(--float)
+}
+.novel-link{min-height:104px}
+.novel-link img,.novel-banner img{position:absolute;z-index:-1;width:43%;height:105%;right:3%;bottom:0;object-fit:contain}
+.novel-link b{font-size:1.1rem}
+.novel-link small{display:flex;align-items:center;margin-top:6px;color:#56678c;font-size:.82rem}
+@media(min-width:761px){
+ .dashboard:has(.novel-link) .latest{grid-row:1 / span 7}
+ .dashboard:has(.novel-link):has(.plan-links) .latest{grid-row:1 / span 8}
+}
+.view-books .library-tabs:before{width:calc((100% - 8px) / 3)}
+.library-tabs.third:before{transform:translateX(200%)}
+.novels{scroll-margin-top:12px}
+.novel-banner{padding:18px 6%;min-height:145px}
+.novel-banner img{height:95%;right:2%}
+.novel-banner h2{font-size:1.32rem;letter-spacing:.01em}
+.novel-banner p{font-size:.83rem;color:#425b83;margin:4px 0 10px}
+.novels button,.rec-meta a{display:inline-flex;justify-content:center;align-items:center;gap:5px}
+.novels .tune{font-size:.85rem;background:#ffffffd9;min-height:36px;border-radius:24px;color:#355998;font-weight:600;padding:0 13px}
+.novel-line,.novel-filter,.rec-summary,.rec-caption,.because,.rec-head h2,.recommendation footer,.vote-label,.vote-bar,.taste-tags{display:flex;align-items:center;gap:8px}
+.novel-line{margin:16px 0 10px}
+.novel-line .search{flex:1;min-width:0;width:auto;background:#fff;border-radius:16px;min-height:45px;gap:6px}
+.novel-line input{font-size:1rem;width:100%}
+.novel-line .new-rank{min-height:44px;flex:none;color:#bb472e;font-size:.88rem;font-weight:600;background:#ffebe5;border-radius:15px;padding:0 12px}
+.novel-filter label{position:relative;min-width:0;display:flex;flex:1}
+.novel-filter label>svg{position:absolute;pointer-events:none;right:9px;top:13px;color:#56718d}
+.novel-filter select,.novel-filter button,.sorter select{appearance:none;min-height:40px;font-size:.84rem;background:white;box-shadow:none;border:0;border-radius:14px;padding:0 23px 0 12px;color:#3b536f}
+.novel-filter select{width:100%;min-width:0;text-overflow:ellipsis}
+.novel-filter button{padding:0 12px;flex:none;gap:2px}
+.novel-filter button[aria-pressed=true]{background:#dcecff;color:#075fac;font-weight:600}
+.novel-note{font-size:.79rem;color:#61758d;line-height:1.65;margin:10px 2px 0}
+.novel-note button{color:var(--blue);min-height:27px;flex:none}
+.rec-head{margin:13px 2px 8px}
+.rec-head h2{font-size:1.04rem}
+.rec-head h2 svg{color:#527bd2}
+.rec-head button{color:var(--blue);font-size:.87rem;min-height:40px}
+.recommendations{display:grid;gap:15px;align-items:start}
+.recommendation.panel{padding:18px 18px 12px;border-radius:23px;overflow:hidden}
+.novels .rec-summary{width:100%;text-align:left;align-items:flex-start;justify-content:flex-start;gap:15px}
+.cover-art{
+  --a:#b6ddff;--b:#8eafde;--c:#2a5686;position:relative;isolation:isolate;width:72px;height:98px;
+  flex:none;border-radius:4px 9px 9px 4px;overflow:hidden;padding:10px 8px 6px 11px;display:block;
+  background:linear-gradient(160deg,#fff7 5%,transparent 80%),linear-gradient(155deg,var(--a),var(--b));
+  box-shadow:inset 1px 1px 1px #ffffffc2,0 5px 10px -4px #33456755;color:var(--c)
+}
+.cover-art.petal{--a:#fed7db;--b:#df9bba;--c:#783955}
+.cover-art.clay{--a:#ffe7ae;--b:#f2b07d;--c:#894527}
+.cover-art.lilac{--a:#dcd6ff;--b:#afa1e4;--c:#50437f}
+.cover-art.forest{--a:#bfe7d9;--b:#85c4bd;--c:#195e55}
+.cover-art b{display:block;font:600 12px/1.42 'Songti SC','SimSun',serif;letter-spacing:.07em;overflow-wrap:anywhere}
+.cover-art:before,.cover-art:after,.cover-art i,.cover-art i:before,.cover-art i:after{content:'';position:absolute;pointer-events:none}
+.cover-art:before{inset:0;background:linear-gradient(90deg,#17264f26,#ffffff1c 4%,#070e4921 7%,#fff5 9%,transparent 13%);z-index:1}
+.cover-art:after{bottom:18px;right:11px;width:17px;height:17px;border-radius:50%;background:#fff5dc;z-index:-1}
+.cover-art i,.cover-art i:after,.cover-art i:before{background:var(--c);width:93px;height:47px;bottom:-25px;left:-22px;border-radius:70% 40%;rotate:22deg;opacity:.52;z-index:-1}
+.cover-art i:before{left:33px;rotate:-46deg;bottom:6px;opacity:.7}
+.cover-art i:after{left:-6px;rotate:-10deg;bottom:-9px;opacity:.8;background:var(--a)}
+.rec-copy{flex:1;min-width:0}
+.rec-caption{justify-content:space-between;gap:2px;font-size:.73rem;font-weight:500;color:#5c6c84}
+.rec-caption em{font-style:normal;border-radius:7px;padding:3px 6px;font-size:.72rem;background:#e9f2ff;color:#245b98}
+.rec-caption em.tomato{color:#b23e25;background:#fff0e9}
+.rec-copy strong{display:block;font-size:1.05rem;line-height:1.44;margin:7px 0 4px;overflow-wrap:anywhere}
+.rec-author{font-size:.79rem;color:#5c728d;overflow-wrap:anywhere}
+.because{font-size:.8rem;color:#46669d;gap:6px;margin:15px 0 7px;line-height:1.55}
+.because svg{flex:none;color:#9393db}
+.novels .teaser{display:block;width:100%;text-align:left;font-size:.91rem;line-height:1.75;color:#455c74;overflow-wrap:anywhere}
+.teaser[aria-expanded=false] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.teaser b{display:flex;align-items:center;gap:3px;min-height:33px;color:var(--blue);font-size:.81rem;font-weight:500}
+.teaser[aria-expanded=true] b svg{transform:rotate(180deg)}
+.rec-meta{border-radius:16px;background:#f3f7fc;padding:13px 14px;margin:3px 0 12px;font-size:.82rem;color:#405978;line-height:1.64}
+.rec-tags{color:#627890;margin-bottom:3px}
+.rec-meta p{margin:7px 0}
+.rec-meta small{display:block;font-size:.76rem}
+.rec-meta a{color:#185fae;min-height:32px;text-decoration:none}
+.rec-meta .row{margin-top:8px;gap:2px}
+.rec-meta .soft{background:white;min-height:39px;font-size:.82rem;padding:0 11px}
+.vote-bar,.vote-label{gap:0;justify-content:space-between;font-size:.74rem}
+.vote-bar{border-radius:9px;overflow:hidden;margin-bottom:4px}
+.vote-bar i{background:#519cec;height:7px}
+.vote-bar i:nth-child(2){background:#f5c477}
+.vote-bar i:nth-child(3){background:#e998a0}
+.recommendation footer{border-top:1px solid #eaf0f6;margin-top:4px;justify-content:space-between;gap:6px;padding-top:10px}
+.recommendation footer button{min-height:40px;font-size:.83rem;font-weight:500;color:#58708a;padding:0 4px}
+.recommendation footer button:last-child{background:#e6f1ff;color:#0d62c6;border-radius:14px;padding:0 14px;font-weight:600}
+.novels .another{width:100%;margin:18px 0 4px;background:#fff;min-height:48px}
+.rec-info{font-size:.81rem;line-height:1.7;color:#61758d;margin:13px 4px}
+.rec-info summary,.tastes summary{cursor:pointer;min-height:40px;line-height:40px}
+.rec-info p{margin:6px 0}
+.tastes{max-width:650px;margin:auto}
+.tastes>small{display:block;margin-top:7px}
+.tastes fieldset{padding:0;border:0;min-width:0;margin:18px 0}
+.tastes legend{font-weight:600;margin:0 0 9px}
+.taste-tags{flex-wrap:wrap;gap:7px}
+.taste-tags button{background:#f1f5fb;border-radius:14px;min-height:38px;padding:0 13px;font-size:.87rem;gap:2px}
+.taste-tags button[aria-pressed=true]{background:#196ace;color:white}
+.taste-tags.avoid button[aria-pressed=true]{background:#fce7e3;color:#a43d31}
+.sorter{justify-content:space-between;font-size:.89rem}
+.sorter select{background:#f1f5fb;appearance:auto;width:auto}
+.taste-save{margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+.tastes details{margin-top:13px;color:var(--muted);font-size:.88rem}
+.recover{margin-bottom:9px}
+.recover button{flex:none;color:var(--blue);min-height:36px}
+@media(max-width:365px){
+  .library-tabs button{font-size:.85rem}
+  .novel-filter{gap:5px}
+  .novel-filter select,.novel-filter button{font-size:.77rem;padding-left:7px}
+  .novel-filter button{padding-right:7px}
+  .novel-filter label>svg{right:5px}
+  .novel-line .new-rank{padding:0 9px;font-size:.78rem}
+  .recommendation.panel{padding:14px 13px 10px}
+  .novels .rec-summary{gap:11px}
+  .cover-art{width:65px;height:92px;padding-left:9px}
+  .cover-art b{font-size:11px}
+  .rec-caption{font-size:.69rem}
+  .rec-caption em{padding:3px 4px}
+  .recommendation footer button{font-size:.79rem}
+  .recommendation footer button:last-child{padding:0 9px}
+  .novel-banner p{font-size:.76rem}
+  .novel-banner img{right:0;width:41%}
+}
+@media(min-width:761px){
+  .novels{max-width:960px;margin:auto}
+  .novel-banner{padding:24px 5%;min-height:176px}
+  .novel-banner img{width:32%;right:7%}
+  .novel-banner h2{font-size:1.65rem}
+  .novel-filter{max-width:490px}
+  .recommendations{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view-books .library-tabs,.view-books:has(.novels) .page-heading{margin-inline:auto;width:100%}
+  .view-books:has(.novels) .page-heading{max-width:960px}
+}

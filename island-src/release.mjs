@@ -14,7 +14,7 @@ assert(page.includes("connect-src 'self'") && assets(page).length===2)
 await bundle({entryPoints:[join(root,'cloud/wall.js')],bundle:true,platform:'neutral',format:'esm',target:'es2022',outfile:join(build,'_worker.js')})
 await copyFile(join(root,'cloud/_routes.json'),join(build,'_routes.json'))
 const files = (await readdir(build,{recursive:true, withFileTypes:true})).filter(f=>!f.isDirectory())
-const publicFile = /^(?:_worker\.js|_routes\.json|audio\/breeze\.mp3|index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/
+const publicFile = /^(?:_worker\.js|_routes\.json|novels\.json|audio\/breeze\.mp3|index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/
 async function bundles(dir,html){
   const list=assets(html)
   const main=await readFile(join(dir,list.find(f=>f.endsWith('.js'))),'utf8')

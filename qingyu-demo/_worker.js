@@ -1,3 +1,41 @@
+// src/boards.js
+var tomatoCategories = { 1139: "\u53E4\u98CE\u4E16\u60C5", 246: "\u5BAB\u6597\u5B85\u6597", 253: "\u53E4\u8A00\u8111\u6D1E", 267: "\u73B0\u8A00\u8111\u6D1E", 79: "\u5E74\u4EE3", 747: "\u5973\u9891\u60AC\u7591", 24: "\u5FEB\u7A7F", 23: "\u79CD\u7530", 749: "\u9752\u6625\u751C\u5BA0", 748: "\u8C6A\u95E8\u603B\u88C1", 248: "\u7384\u5E7B\u8A00\u60C5", 539: "\u60AC\u7591\u8111\u6D1E", 750: "\u804C\u573A\u5A5A\u604B", 1017: "\u6C11\u56FD\u8A00\u60C5" };
+var newCategories = [246, 253, 267, 79, 747, 24, 1139];
+
+// src/fiction.js
+var sources = { f: "\u756A\u8304\u5C0F\u8BF4", w: "\u5FAE\u4FE1\u8BFB\u4E66", j: "\u664B\u6C5F\u6587\u5B66\u57CE", q: "QQ \u9605\u8BFB", x: "\u6F47\u6E58\u4E66\u9662" };
+var roots = {
+  f: "https://fanqienovel.com/page/",
+  w: "https://weread.qq.com/web/reader/",
+  j: "https://www.jjwxc.net/onebook.php?novelid=",
+  q: "https://book.qq.com/book-detail/",
+  x: "https://www.xxsy.net/book/"
+};
+var bookURL = (id) => typeof id === "string" && /^(?:[fjqx]\d{3,23}|w[a-z0-9]{12,42})$/i.test(id) && roots[id[0]] ? roots[id[0]] + id.slice(1) : "";
+var rules = {
+  \u91CD\u751F: /重生|重活|死后重回|重回[一二三四五六七八九十零\d]|上辈子|前世|上一世|上[一]?辈子|重来一世|再活一世|重获新生回到|带着记忆重来/,
+  \u9006\u88AD: /逆袭|翻盘|翻身|打脸|改命|逆天改命|逆风|逆转|逆天翻|发家致富|步步高升|逆改|人上人|一路开挂|逆转命运|暴富|逆袭人生|改写命运|改写结局|从零开始|绝地反击|逆天崛起/,
+  \u5927\u5973\u4E3B: /大女主|女强|女帝|女将军|女战神|女王|女帅|女皇|女扮男装|女首富|女将|独美|事业型|事业批|搞事业|女性成长/,
+  \u590D\u4EC7: /复仇|报仇|血债|复盘冤案|报血仇|雪恨|讨回公道|满门被|为.*?平反|沉冤/,
+  \u5211\u4FA6: /刑侦|缉毒|刑警|公安|警察|女警|犯罪心理|重案组|专案组|警队|法医|凶案|警校|警探|警官|犯罪调查|卧底/,
+  \u60AC\u7591: /悬疑|疑案|推理|案件|诡异|侦探|探案|谋杀|破案|凶手|连环杀|凶案|命案|谜团|怪谈|查案|解谜|真凶|失踪案/,
+  \u519B\u65C5: /军旅|军人|军婚|军营|军官|军嫂|军医|军媳|特种兵|部队|战士|当兵|军校|团长|军区|战场|战地|战友|海军|空军|军阀/,
+  \u6743\u8C0B: /权谋|夺嫡|帝王|朝堂|权臣|皇权|政敌|权倾朝野|朝野|辅政|摄政王/,
+  \u5B85\u6597: /宫斗|宅斗|宫闱|侯府|后宫|嫡女|庶女|贵妃|深宅|嫡姐|嫡妹/,
+  \u7A7F\u8D8A: /穿越|穿书|穿成|穿到|胎穿|魂穿|今穿古|古穿今|穿进|穿回来|穿来|穿去了|穿回|穿了/,
+  \u5FEB\u7A7F: /快穿|穿梭于|各个世界|各个位面|小世界|攻略系统/,
+  \u5E74\u4EE3: /年代|[五六七八九]零|知青|下乡|改革开放|民国/,
+  \u79CD\u7530: /种田|农家|农女|农门|田园|开荒|农场|种地|经商|赶海|经营美食/,
+  \u53E4\u8A00: /古代|古风|古言|古色古香|宅斗|架空历史|侯府|王爷|贵妃|公主|皇帝|殿下|首辅|世子|将军府|丞相/,
+  \u73B0\u8A00: /现代言情|现言|近代现代|总裁|娱乐圈|都市情|都市婚|现代婚|豪门|霸总|职场婚恋/,
+  \u751C\u5BA0: /甜宠|甜文|甜饼|甜甜|甜蜜|小甜|双向奔赴|双向暗恋|团宠|宠妻|宠文|独宠|宠上天|甜爽|娇宠/,
+  \u6821\u56ED: /校园|高中|同桌|校草|高考|校花|大学|青春言情|高中生|学生时代|学霸|学长|学妹/,
+  \u4ED9\u4FA0: /修仙|修真|仙侠|玄幻|魔尊|修士|灵根|宗门|师尊|仙尊|天界|渡劫|修炼/,
+  \u6CBB\u6108: /治愈|温馨|疗愈|萌宠|治愈系|小狗|猫咪|日常文/,
+  \u8F7B\u677E: /轻松|搞笑|沙雕|爆笑|日常欢乐|喜剧|吃瓜|欢喜冤家/
+};
+var topics = Object.keys(rules);
+
 // cloud/records.js
 var identifier = /^[0-9a-f]{32}$/;
 var date = (d) => typeof d === "string" && /^(19|20|21)\d\d-\d\d-\d\d$/.test(d) && Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
@@ -6,6 +44,13 @@ var number = (n) => Number.isInteger(n) && n >= 0 && n <= 999999;
 var unique = (a, n) => Array.isArray(a) && a.length <= n && new Set(a).size === a.length;
 function validate(r) {
   const { kind, title, date: day2 } = r;
+  if (kind === "taste") {
+    const validList = (values) => unique(values, topics.length) && values.every((t) => topics.includes(t));
+    if (!validList(r.likes) || !validList(r.avoid) || r.likes.some((t) => r.avoid.includes(t))) return;
+    if (!["first", "all", ...Object.keys(sources)].includes(r.source) || typeof r.finished !== "boolean") return;
+    if (!unique(r.skip, 750) || !r.skip.every((id) => bookURL(id))) return;
+    return { likes: r.likes, avoid: r.avoid, source: r.source, finished: r.finished, skip: r.skip };
+  }
   if (kind === "prefs") {
     if (!text(r.name, 12, true) || !date(r.since) || r.since > new Date(Date.now() + 288e5).toISOString().slice(0, 10) || !text(r.letter, 1800, true)) return;
     if (!["white", "gold", "cat", "kitten"].includes(r.face)) return;
@@ -26,7 +71,14 @@ function validate(r) {
     if (!["\u5F71\u89C6", "\u7EFC\u827A", "\u5C0F\u8BF4", "\u6F2B\u5267"].includes(r.type) || !["\u60F3\u770B", "\u5728\u770B", "\u770B\u5B8C", "\u6401\u7F6E"].includes(r.state)) return;
     if (!number(r.value) || !number(r.total) || r.total && r.total < r.value || !number(r.score) || r.score > 5) return;
     if (!unique(r.tags, 10) || !r.tags.every((t) => text(t, 16, true)) || !text(r.role, 90) || !text(r.text, 5e3)) return;
-    return { date: day2, title, type: r.type, state: r.state, score: r.score, total: r.total, value: r.value, tags: r.tags, role: r.role, text: r.text };
+    const data = { date: day2, title, type: r.type, state: r.state, score: r.score, total: r.total, value: r.value, tags: r.tags, role: r.role, text: r.text };
+    if (r.type === "\u5C0F\u8BF4") {
+      if (r.fictionId && !bookURL(r.fictionId)) return;
+      if (r.author && !text(r.author, 60)) return;
+      if (r.fictionId) data.fictionId = r.fictionId;
+      if (r.author) data.author = r.author;
+    }
+    return data;
   }
 }
 function unpack(row, slot) {
@@ -57,7 +109,8 @@ async function records(path, method, slot, req, { q, fail: fail2, reply: reply2,
     const r = await read();
     const data = validate(r);
     const { id, rev = 0, kind } = r;
-    if (!data || !number(rev) || typeof id !== "string" || (kind === "prefs" ? id !== "prefs" + slot : !identifier.test(id))) return fail2(400, "invalid");
+    const singleton = kind === "prefs" || kind === "taste";
+    if (!data || !number(rev) || typeof id !== "string" || (singleton ? id !== kind + slot : !identifier.test(id))) return fail2(400, "invalid");
     const json = JSON.stringify(data), changed = Date.now();
     const photos = data.photos || [];
     const check = "(SELECT COUNT(*) FROM qy_pictures WHERE owner=? AND parent=? AND id IN (SELECT json_extract(value,'$.id') FROM json_each(?,'$.photos')))=?";
@@ -398,6 +451,91 @@ async function music(req, path, reply2, fail2) {
   return fail2(404, "noTrack");
 }
 
+// cloud/tomato.js
+var root = "https://fanqienovel.com";
+var rankURL = (id, fresh) => root + "/rank/0_" + (fresh ? 1 : 2) + "_" + id;
+var pageURL = (id) => root + "/page/" + id;
+function plain(value) {
+  return String(value ?? "").replace(/<[^>]{0,240}>/g, " ").replace(/&(?:nbsp|amp|quot|lt|gt|#39);/g, (t) => ({ "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&lt;": "<", "&gt;": ">", "&#39;": "'" })[t]).replace(/[\u200b-\u200f\ufeff]/g, "").replace(/\s+/g, " ").trim();
+}
+function excerpt(value) {
+  const s = plain(value).replace(/(?:QQ群|读者群|书友群|加群|粉丝群)[：: ]*[\d\s]+.*/g, "").trim();
+  if (s.length <= 118) return s;
+  const part = Array.from(s).slice(0, 115).join("");
+  const end = Math.max(...["\u3002", "\uFF01", "\uFF1F"].map((mark) => part.lastIndexOf(mark)));
+  return end >= 65 ? part.slice(0, end + 1) + "\u2026" : part + "\u2026";
+}
+function state(html) {
+  const raw = html.split("window.__INITIAL_STATE__=")[1]?.split("</script>")[0];
+  if (!raw) throw Error("Missing public book data");
+  return JSON.parse(raw.slice(0, raw.indexOf("};") + 1).replace(/:undefined(?=[,}])/g, ":null"));
+}
+function rankIds(html) {
+  return state(html).rank.book_list.filter((x) => /^\d{15,21}$/.test(x.bookId)).slice(0, 10);
+}
+function tomatoBook(html, row, category, fresh, day2) {
+  const b = state(html).page;
+  if (!b.bookName || !b.author || !b.abstract || b.bookId !== row.bookId) return;
+  const tags = JSON.parse(b.categoryV2 || "[]").map((t) => t.Name).filter((t) => t && t.length < 16);
+  const title = plain(b.bookName), author = plain(b.author), intro = excerpt(b.abstract);
+  if (!title || title.length > 90 || !author || author.length > 60 || !intro || /[\ue000-\uf8ff]/.test(title + author + intro)) return;
+  if (!Number.isInteger(+row.currentPos) || +row.currentPos < 1) return;
+  const count = Number(row.read_count);
+  return {
+    id: "f" + b.bookId,
+    title,
+    author,
+    intro,
+    category: tomatoCategories[category],
+    board: String(category),
+    style: tags.slice(0, 9).join(" "),
+    fresh,
+    rank: Number(row.currentPos),
+    day: day2,
+    done: b.creationStatus == null ? void 0 : Number(b.creationStatus) === 0,
+    words: Number(b.wordNumber) || void 0,
+    readers: count > 0 ? count : void 0
+  };
+}
+async function publicHTML(url, signal) {
+  const r = await fetch(url, { redirect: "manual", signal, headers: { Accept: "text/html" }, cf: { cacheTtlByStatus: { "200-299": 21600, "400-599": 0 } } });
+  if (!r.ok) {
+    await r.body?.cancel();
+    throw Error("Source unavailable");
+  }
+  return r.text();
+}
+async function tomatoFeed(req, path, reply2, fail2, ctx) {
+  const match = path.match(/^tomato\/([12])_(\d{1,4})$/);
+  if (!match || req.method !== "GET") return fail2(404, "missing");
+  const fresh = match[1] === "1", category = Number(match[2]);
+  if (!tomatoCategories[category] || fresh && !newCategories.includes(category)) return fail2(404, "missing");
+  const cache = globalThis.caches?.default;
+  const key = new Request(new URL(req.url).origin + "/wall/tomato/" + match[1] + "_" + category);
+  const hit = await cache?.match(key);
+  if (hit) return hit;
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 12500);
+  try {
+    const day2 = new Date(Date.now() + 288e5).toISOString().slice(0, 10);
+    const ids = rankIds(await publicHTML(rankURL(category, fresh), ctrl.signal));
+    const books = [];
+    for (let i = 0; i < ids.length && !ctrl.signal.aborted; i += 4) {
+      const group = await Promise.allSettled(ids.slice(i, i + 4).map(async (row) => tomatoBook(await publicHTML(pageURL(row.bookId), ctrl.signal), row, category, fresh, day2)));
+      for (const result of group) if (result.value) books.push(result.value);
+    }
+    if (!books.length) return fail2(503, "source");
+    const response = reply2({ books, day: day2, partial: books.length < ids.length });
+    response.headers.set("Cache-Control", "public, max-age=900, s-maxage=" + (books.length === ids.length ? 21600 : 1800));
+    if (cache && ctx) ctx.waitUntil(cache.put(key, response.clone()).catch(() => {
+    }));
+    return response;
+  } catch {
+    return fail2(503, "source");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // cloud/wall.js
 var lifetime = 30 * 86400;
 var maxBytes = 14e5;
@@ -425,13 +563,14 @@ async function initialize(db) {
     prepare(db, "CREATE TRIGGER IF NOT EXISTS qy_disconnect AFTER UPDATE OF code ON qy_access BEGIN DELETE FROM qy_sessions; END")
   ]);
 }
-async function handle(req, db, url) {
+async function handle(req, db, url, ctx) {
   const path = url.pathname.slice("/wall/".length);
   const { method } = req;
   const origin = req.headers.get("Origin");
   if (origin && origin !== url.origin || req.headers.get("Sec-Fetch-Site") === "cross-site") return fail(403, "origin");
   if (method !== "GET" && !(method === "HEAD" && path.startsWith("music/")) && (origin !== url.origin || req.headers.get("X-Qingyu") !== "wall")) return fail(403, "origin");
   if (path.startsWith("music/")) return music(req, path, reply, fail);
+  if (path.startsWith("tomato/")) return tomatoFeed(req, path, reply, fail, ctx);
   if (!db) return path === "status" && method === "GET" ? reply({ configured: false, connected: false }) : fail(503, "unbound");
   if (path.startsWith("space/")) return space(req, db, path.slice(6), { prepare, token, headers, reply, fail, lifetime });
   const now = Math.floor(Date.now() / 1e3);
@@ -488,11 +627,11 @@ async function handle(req, db, url) {
   return fail(405, "method");
 }
 var wall_default = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/wall/")) return env.ASSETS.fetch(request);
     try {
-      return await handle(request, env.QY_ALBUM, url);
+      return await handle(request, env.QY_ALBUM, url, ctx);
     } catch {
       return fail(503, "unavailable");
     }

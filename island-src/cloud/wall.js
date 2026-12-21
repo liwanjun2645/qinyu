@@ -2,6 +2,7 @@
 // No public account signup. An owner retrieves the random invitation in D1.
 import {space} from './space.js'
 import {music} from './music.js'
+import {tomatoFeed} from './tomato.js'
 const lifetime=30*86400
 const maxBytes=1400000
 const cap=300
@@ -28,13 +29,14 @@ async function initialize(db){
     prepare(db,'CREATE TRIGGER IF NOT EXISTS qy_disconnect AFTER UPDATE OF code ON qy_access BEGIN DELETE FROM qy_sessions; END')
   ])
 }
-async function handle(req,db,url){
+async function handle(req,db,url,ctx){
   const path=url.pathname.slice('/wall/'.length)
   const {method}=req
   const origin=req.headers.get('Origin')
   if((origin&&origin!==url.origin)||req.headers.get('Sec-Fetch-Site')==='cross-site')return fail(403,'origin')
   if(method!=='GET'&&!(method==='HEAD'&&path.startsWith('music/'))&&(origin!==url.origin||req.headers.get('X-Qingyu')!=='wall'))return fail(403,'origin')
   if(path.startsWith('music/'))return music(req,path,reply,fail)
+  if(path.startsWith('tomato/'))return tomatoFeed(req,path,reply,fail,ctx)
   if(!db)return path==='status'&&method==='GET'?reply({configured:false,connected:false}):fail(503,'unbound')
   if(path.startsWith('space/'))return space(req,db,path.slice(6),{prepare,token,headers,reply,fail,lifetime})
   const now=Math.floor(Date.now()/1000)
@@ -93,10 +95,10 @@ async function handle(req,db,url){
   return fail(405,'method')
 }
 export default {
-  async fetch(request,env){
+  async fetch(request,env,ctx){
     const url=new URL(request.url)
     if(!url.pathname.startsWith('/wall/'))return env.ASSETS.fetch(request)
-    try{return await handle(request,env.QY_ALBUM,url)}
+    try{return await handle(request,env.QY_ALBUM,url,ctx)}
     catch{return fail(503,'unavailable')}
   }
 }

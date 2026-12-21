@@ -225,3 +225,23 @@ test('私人胶囊不暴露标题、内容或活动，旧的双人账户保留�
   expect((await as(0,'','unseal',item)).status).toBe(401)
   expect((await as(2,b.cookie,'discard',item)).status).toBe(404)
 })
+
+test('阅读偏好与小说书架仅本人可见，跨端修改检查版本和作品链接',async()=>{
+  const a=await activate(1),b=await activate(2)
+  const save=data=>as(1,a.cookie,'save',data)
+  const taste={kind:'taste',id:'taste1',likes:['重生'],avoid:['甜宠'],skip:['f7576818518012726296'],source:'f',finished:false,couple:true}
+  const book={id,kind:'book',title:'小岛日记',type:'小说',state:'想看',author:'试读',fictionId:'f7123456789012345678',
+    value:0,total:0,score:0,tags:['重生'],role:'',text:'',date:'2026-01-01',couple:true}
+  for(const x of [{...taste,id:'taste2'},{...taste,avoid:['重生']},{...taste,skip:['javascript:1']},{...book,fictionId:'https://example.test/'}]){
+    expect((await save(x)).status).toBe(400)
+  }
+  const saved=await (await save(taste)).json()
+  expect(saved).toMatchObject({rev:1,owner:1,source:'f',skip:taste.skip})
+  expect((await save({...saved,finished:true})).status).toBe(200)
+  expect((await save(saved)).status).toBe(409)
+  expect((await save(book)).status).toBe(200)
+  const items=(await snapshot(a)).items
+  expect(items.find(x=>x.kind==='taste')).toMatchObject({rev:2,finished:true})
+  expect(items.find(x=>x.kind==='book')).toMatchObject({fictionId:book.fictionId,author:book.author})
+  expect((await snapshot(b)).items).toEqual([])
+})

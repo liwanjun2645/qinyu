@@ -68,6 +68,16 @@ export async function wallPhoto(file){
   }
 }
 
+let catalog
+export function loadNovels(){
+  if(!catalog)catalog=fetch('/novels.json',{credentials:'omit',redirect:'error'}).then(async r=>{
+    if(!r.ok)throw Error('catalog')
+    const data=await r.json()
+    if(!data.books?.length)throw Error('catalog')
+    return data
+  }).catch(e=>{catalog=null;throw e})
+  return catalog
+}
 export async function request(path,method='GET',body,jpeg=false,extra={},signal){
   const ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),30000)
   const cancel=()=>ctrl.abort()

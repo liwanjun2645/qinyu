@@ -1,5 +1,6 @@
 // Project client data onto an explicit schema. Ownership, revisions, sharing,
 // and image URLs are never taken from the browser's view of a record.
+import {bookURL,sources,topics} from '../src/fiction.js'
 export const identifier=/^[0-9a-f]{32}$/
 const date=d=>typeof d==='string'&&/^(19|20|21)\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d
 const text=(s,n,required=false)=>typeof s==='string'&&s.length<=n&&(!required||!!s.trim())
@@ -7,6 +8,13 @@ const number=n=>Number.isInteger(n)&&n>=0&&n<=999999
 const unique=(a,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length
 export function validate(r){
   const {kind,title,date:day}=r
+  if(kind==='taste'){
+    const validList=values=>unique(values,topics.length)&&values.every(t=>topics.includes(t))
+    if(!validList(r.likes)||!validList(r.avoid)||r.likes.some(t=>r.avoid.includes(t)))return
+    if(!['first','all',...Object.keys(sources)].includes(r.source)||typeof r.finished!=='boolean')return
+    if(!unique(r.skip,750)||!r.skip.every(id=>bookURL(id)))return
+    return {likes:r.likes,avoid:r.avoid,source:r.source,finished:r.finished,skip:r.skip}
+  }
   if(kind==='prefs'){
     if(!text(r.name,12,true)||!date(r.since)||r.since>new Date(Date.now()+28800000).toISOString().slice(0,10)||!text(r.letter,1800,true))return
     if(!['white','gold','cat','kitten'].includes(r.face))return
@@ -27,7 +35,14 @@ export function validate(r){
     if(!['影视','综艺','小说','漫剧'].includes(r.type)||!['想看','在看','看完','搁置'].includes(r.state))return
     if(!number(r.value)||!number(r.total)||(r.total&&r.total<r.value)||!number(r.score)||r.score>5)return
     if(!unique(r.tags,10)||!r.tags.every(t=>text(t,16,true))||!text(r.role,90)||!text(r.text,5000))return
-    return {date:day,title,type:r.type,state:r.state,score:r.score,total:r.total,value:r.value,tags:r.tags,role:r.role,text:r.text}
+    const data={date:day,title,type:r.type,state:r.state,score:r.score,total:r.total,value:r.value,tags:r.tags,role:r.role,text:r.text}
+    if(r.type==='小说'){
+      if(r.fictionId&&!bookURL(r.fictionId))return
+      if(r.author&&!text(r.author,60))return
+      if(r.fictionId)data.fictionId=r.fictionId
+      if(r.author)data.author=r.author
+    }
+    return data
   }
 }
 
@@ -63,7 +78,8 @@ export async function records(path,method,slot,req,{q,fail,reply,headers,read,ca
     const r=await read()
     const data=validate(r)
     const {id,rev=0,kind}=r
-    if(!data||!number(rev)||typeof id!=='string'||(kind==='prefs'?id!=='prefs'+slot:!identifier.test(id)))return fail(400,'invalid')
+    const singleton=kind==='prefs'||kind==='taste'
+    if(!data||!number(rev)||typeof id!=='string'||(singleton?id!==kind+slot:!identifier.test(id)))return fail(400,'invalid')
     const json=JSON.stringify(data),changed=Date.now()
     const photos=data.photos||[]
     // Checking that every attachment belongs to this author and this entry

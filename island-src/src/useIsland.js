@@ -41,7 +41,7 @@ export function useIsland(){
   const journals=computed(()=>entries.value.filter(r=>match(r,['location','text','recipe','date','mood'])&&
     (filter.value==='全部'||(filter.value==='灵感'&&r.recipe)||(filter.value==='照片'&&r.photos.length)||(filter.value==='心情'&&r.mood)||(filter.value==='收藏'&&r.photos.some(p=>p.favorite)))))
   const photoList=computed(()=>journals.value.flatMap(r=>r.photos.map((p,i)=>({r,p,i}))).filter(x=>filter.value!=='收藏'||x.p.favorite))
-  const results=computed(()=>books.value.filter(r=>(type.value==='全部'||type.value===r.type)&&(state.value==='全部'||state.value===r.state)&&match(r,['title','tags','role','text'])))
+  const results=computed(()=>books.value.filter(r=>(type.value==='全部'||type.value===r.type)&&(state.value==='全部'||state.value===r.state)&&match(r,['title','author','tags','role','text'])))
   const month=computed(()=>selected.value.slice(0,7))
   const monthEvents=computed(()=>events.value.map(r=>occurrence(r,Number(month.value.slice(0,4)))).filter(e=>e?.on.startsWith(month.value)))
   const selectedEvents=computed(()=>monthEvents.value.filter(r=>r.on===selected.value))

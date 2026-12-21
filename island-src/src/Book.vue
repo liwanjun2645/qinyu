@@ -12,6 +12,7 @@ defineEmits(['edit','step'])
       <div class="row"><b>{{b.title}}</b><span class="sample" v-if="b.sample">示例</span></div>
       <div class="progress-meta">{{b.state}} · {{b.value}}{{b.total?' / '+b.total:''}} {{units(b.type)}} <span v-if="b.score"><Star :size="14" fill="currentColor"/> {{b.score}}</span></div>
       <div class="meter" v-if="b.total"><i :style="{width:(b.value/b.total*100)+'%'}"/></div>
+      <small v-if="b.author">{{b.author}}</small>
       <small v-if="!compact&&b.tags.length">{{b.tags.map(t=>'#'+t).join('　')}}</small>
     </div>
   </button>
