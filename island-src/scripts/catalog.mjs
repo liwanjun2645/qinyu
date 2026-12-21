@@ -2,8 +2,8 @@
 // Run from island-src with Node 22+. Never fetch the contents of chapters.
 import {readFile,writeFile} from 'node:fs/promises'
 import {setTimeout as wait} from 'node:timers/promises'
-import {tomatoCategories,newCategories} from '../src/boards.js'
-import {rankURL,rankIds,pageURL,tomatoBook,plain,excerpt} from '../cloud/tomato.js'
+import {categoryIds} from '../src/boards.js'
+import {rankURL,rankIds,pageURL,tomatoBook,authorBookIds,plain,excerpt} from '../cloud/tomato.js'
 const day=new Date(Date.now()+28800000).toISOString().slice(0,10)
 const files=process.env.CATALOG_INPUT
 const items=new Map()
@@ -71,7 +71,7 @@ for(const [key,id] of Object.entries({xf:'finish',xr:'reading',xc:'collections'}
   xxsy(await get(key,'https://www.xxsy.net/rank/'+id),id)
 }
 for(const fresh of [false,true]){
-  for(const id of fresh?newCategories:Object.keys(tomatoCategories)){
+  for(const id of categoryIds){
     const rank=rankIds(await get((fresh?'n':'f')+id,rankURL(id,fresh)))
     for(const row of rank){
       try{
@@ -81,11 +81,31 @@ for(const fresh of [false,true]){
     }
   }
 }
+// Use a second, clearly labelled source for backlist titles. They have no chart position.
+const priority=b=>(b.style+' '+b.intro).match(/重生|逆袭|军婚|军旅|刑侦|警察|悬疑|女强|年代|打脸|改命|破案|军人|复仇/g)?.length||0
+const ranked=[...items.values()].filter(b=>b.writer).sort((a,b)=>priority(b)-priority(a))
+const writers=[...new Set(ranked.map(b=>b.writer))]
+const pending=new Map()
+for(const writer of writers){
+  try{
+    const profile=await get('au'+writer,'https://fanqienovel.com/author-page/'+writer)
+    for(const bookId of authorBookIds(profile)){
+      if(!items.has('f'+bookId)&&!pending.has(bookId))pending.set(bookId,writer)
+    }
+  }catch(e){if(!files)console.warn('Unavailable bibliography',writer)}
+  if(!files&&pending.size>=620)break
+}
+for(const [bookId,writer] of [...pending].slice(0,files?pending.size:620)){
+  try{
+    const html=await get('fq'+bookId,pageURL(bookId))
+    add(tomatoBook(html,{bookId,writer},null,false,day))
+  }catch(e){if(!files)console.warn('Unavailable title',bookId)}
+}
 const books=[...items.values()]
-for(const [key,min] of Object.entries({f:140,w:210,j:210,q:40,x:27})){
+for(const [key,min] of Object.entries({f:550,w:210,j:210,q:40,x:27})){
   const source=books.filter(b=>b.id.startsWith(key))
   console.log(key,source.length,source[0]?.title,source[0]?.author,source[0]?.category)
-  if(source.length<min||source.some(b=>!b.rank||!b.category||!b.board))throw Error('Incomplete catalog for '+key)
+  if(source.length<min||source.some(b=>!b.category||(!b.writer&&(!b.rank||!b.board))))throw Error('Incomplete catalog for '+key)
 }
 await writeFile('public/novels.json',JSON.stringify({day,books},null,0)+'\n')
 console.log('Books',books.length,'as of',day)

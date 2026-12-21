@@ -1,5 +1,5 @@
 // Work with public book metadata only. No diary fields, search logs or partner data.
-import {chartId} from './boards.js'
+import {chartId,tomatoCategories} from './boards.js'
 export const sources={f:'番茄小说',w:'微信读书',j:'晋江文学城',q:'QQ 阅读',x:'潇湘书院'}
 export const roots={
   f:'https://fanqienovel.com/page/',w:'https://weread.qq.com/web/reader/',
@@ -8,7 +8,7 @@ export const roots={
 export const bookURL=id=>typeof id==='string'&&/^(?:[fjqx]\d{3,23}|w[a-z0-9]{12,42})$/i.test(id)&&roots[id[0]]?roots[id[0]]+id.slice(1):''
 export function boardLabel(b){
   switch(b.id[0]){
-    case 'f':return b.category+(b.fresh?'新书榜':'阅读榜')
+    case 'f':return b.rank?b.category+(b.fresh?'新书榜':'阅读榜'):'作者作品页'
     case 'w':return b.category+'榜'
     case 'j':return ({7:'总分榜',4:'季度榜',6:'半年榜'})[b.board]
     case 'q':return ({'finish/cycle-1':'女生完结榜','sell/cycle-3':'女生热门榜 · 300 天内','new/cycle-1':'女生新书月榜'})[b.board]
@@ -16,12 +16,14 @@ export function boardLabel(b){
   }
 }
 export function boardURL(b){
+  if(b.id[0]==='f'&&!b.rank)return 'https://fanqienovel.com/author-page/'+b.writer
   const paths={f:'https://fanqienovel.com/rank/0_'+(b.fresh?1:2)+'_',w:'https://weread.qq.com/web/category/',j:'https://www.jjwxc.net/topten.php?orderstr=',q:'https://book.qq.com/book-rank/female-',x:'https://www.xxsy.net/rank/'}
   return paths[b.id[0]]+b.board
 }
 export const short=n=>n>=10000?Number((n/10000).toFixed(1))+'万':String(n)
 export function signal(b){
   if(b.rating)return '推荐值 '+(b.rating/10).toFixed(1)+'%'
+  if(b.id[0]==='f'&&!b.rank)return b.readers?short(b.readers)+' 阅读':b.category
   if(b.id[0]==='f'&&b.readers)return short(b.readers)+'人在读'
   if(b.points)return Number((b.points/1e8).toFixed(2))+' 亿积分'
   return b.metric||boardLabel(b)+'第 '+b.rank
@@ -78,7 +80,7 @@ export function indexBooks(items){
   for(const b of items){
     if(!bookURL(b.id)||seen.has(b.id))continue
     seen.add(b.id)
-    const row={...b,key:workKey(b),tags:tagsFor(b),source:b.id[0]}
+    const row={...b,key:workKey(b),nameKey:titleKey(b.title),tags:tagsFor(b),source:b.id[0]}
     row.vec=features(row)
     for(const k of row.vec.keys())freq.set(k,(freq.get(k)||0)+1)
     list.push(row)
@@ -107,10 +109,17 @@ function publicScore(b){
   if(b.source==='f'&&b.readers)s+=Math.min(.6,Math.log10(1+b.readers)/10)
   return s
 }
-export function recommend(list,{books=[],taste=initialTaste(),topic='',query='',similar=null,day='',board=''}={}){
+export function recommend(list,{books=[],taste=initialTaste(),topic='',query='',similar=null,day='',board='',related=false}={}){
   const {avoid,likes,source,finished,skip}=taste
   const owned=books.filter(b=>!b.sample&&b.type==='小说')
-  const blocked=new Set(),byTitle=new Set(),learned=new Map(),signals=[]
+  const blocked=new Set(),byTitle=new Set(),learned=new Map(),signals=[],skipped=new Set(skip)
+  const genre=board&&tomatoCategories[board.slice(2)]
+  const byId=new Map(),byWork=new Map(),byName=new Map()
+  if(owned.length||skipped.size)for(const b of list){
+    byId.set(b.id,b)
+    if(!byWork.has(b.key))byWork.set(b.key,b)
+    if(owned.length&&!byName.has(b.nameKey))byName.set(b.nameKey,b)
+  }
   function learn(b,strength){
     if(!b)return
     for(const t of b.tags)learned.set(t,(learned.get(t)||0)+strength)
@@ -120,21 +129,24 @@ export function recommend(list,{books=[],taste=initialTaste(),topic='',query='',
     const key=workKey(b),title=titleKey(b.title)
     if(b.author)blocked.add(key)
     else byTitle.add(title)
-    const found=list.find(x=>x.id===b.fictionId)||list.find(x=>b.author?x.key===key:titleKey(x.title)===title)
+    const found=byId.get(b.fictionId)||(b.author?byWork.get(key):byName.get(title))
     if(found)blocked.add(found.key)
     const strength=b.score?[0,-2,-1,0,1.4,2][b.score]:b.state==='搁置'?-.6:b.state==='看完' ? .45 : 1
     learn(found?{...found,tags:[...new Set([...found.tags,...(b.tags||[])])]}:{tags:tagsFor(b)},strength)
   }
   for(const id of skip){
-    const b=list.find(x=>x.id===id)
+    const b=byId.get(id)
     if(b){blocked.add(b.key);learn(b,-1)}
   }
   const words=query.trim().split(/\s+/).map(clean).filter(Boolean)
   const ranked=[]
   const samples=signals.slice(0,32)
   for(const b of list){
-    if(blocked.has(b.key)||(byTitle.size&&byTitle.has(titleKey(b.title)))||skip.includes(b.id)||b.key===similar?.key)continue
-    if(board&&(b.source!=='f'||chartId(b)!==board))continue
+    if(blocked.has(b.key)||byTitle.has(b.nameKey)||skipped.has(b.id)||b.key===similar?.key)continue
+    if(board){
+      if(b.source!=='f')continue
+      if(related ? b.category!==genre||chartId(b)===board : chartId(b)!==board)continue
+    }
     if(!board&&source!=='first'&&source!=='all'&&source!==b.source)continue
     if((finished&&!b.done)||(topic&&!b.tags.includes(topic))||b.tags.some(t=>avoid.includes(t)))continue
     if(words.length){
@@ -155,30 +167,36 @@ export function recommend(list,{books=[],taste=initialTaste(),topic='',query='',
     if(similar&&sim<.05&&!same.length&&similar.author!==b.author)continue
     let score=publicScore(b)+(source==='first'&&b.source==='f'?1.9:0)+Math.min(4.6,affinity)+Math.max(-3,Math.min(2.5,learn))+2.8*(best+neg)
     if(similar)score=score*.24+sim*12+same.length*.6
-    if(words.length&&words.includes(titleKey(b.title)))score+=12
-    let reason=matches.length?'偏好命中 · '+matches.slice(0,3).join('、'):b.category+' · 榜单第 '+b.rank+' 名'
+    if(words.length&&words.includes(b.nameKey))score+=12
+    let reason=matches.length?'偏好命中 · '+matches.slice(0,3).join('、'):b.category+(b.rank?' · 榜单第 '+b.rank+' 名':' · '+b.author+'的作品')
     if(best>.22&&seed)reason='和《'+seed.title+'》有相似之处'
     if(similar)reason=b.author===similar.author?'同一位作者 · '+b.author:same.length?'共同题材 · '+same.slice(0,3).join('、'):'故事简介相近'
     // Small day-dependent tie breaker, fixed across rerenders and devices.
     let salt=0
     for(const c of day+b.id)salt=(Math.imul(salt,31)+c.charCodeAt(0))>>>0
-    if(board){score=100-b.rank;reason=boardLabel(b)+' · 第 '+b.rank+' 名'}
+    if(board&&!related){score=100-b.rank;reason=boardLabel(b)+' · 第 '+b.rank+' 名'}
     ranked.push({b,reason,score:score+(salt%997)/2200})
   }
   ranked.sort((a,b)=>b.score-a.score)
   const used=new Set()
   return ranked.filter(({b})=>!used.has(b.key)&&used.add(b.key))
 }
-// Avoid showing five works from one writer or one subgenre in the same round.
-export function nextBatch(ranked,seen,count=5,strict=false){
-  const pool=ranked.filter(x=>!seen.has(x.b.key)).slice(0,32),taken=[]
+export const batchSize=12
+// A rolling pool keeps earlier cards in place when more are appended.
+export function nextBatch(ranked,seen,count=batchSize,strict=false){
+  const available=ranked.filter(x=>!seen.has(x.b.key))
+  if(strict)return available.slice(0,count)
+  const pool=available.slice(0,32),taken=[]
   while(pool.length&&taken.length<count){
     let high=-Infinity,idx=0
+    const recent=taken.slice(1-batchSize)
     for(const [i,{b,score}] of pool.entries()){
-      const penalty=strict?0:taken.reduce((n,x)=>n+(x.b.author===b.author?3:0)+(x.b.category===b.category ? .82 : 0)+(x.b.source===b.source ? .34 : 0),0)
+      const penalty=recent.reduce((n,x)=>n+(x.b.author===b.author?3:0)+(x.b.category===b.category ? .82 : 0)+(x.b.source===b.source ? .34 : 0),0)
       if(score-penalty>high){high=score-penalty;idx=i}
     }
     taken.push(pool.splice(idx,1)[0])
+    const next=available[taken.length+31]
+    if(next)pool.push(next)
   }
   return taken
 }

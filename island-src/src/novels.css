@@ -34,12 +34,24 @@
 .novel-filter button[aria-pressed=true]{background:#dcecff;color:#075fac;font-weight:600}
 .novel-note{font-size:.79rem;color:#61758d;line-height:1.65;margin:10px 2px 0}
 .novel-note button{color:var(--blue);min-height:27px;flex:none}
-.rec-head{margin:13px 2px 8px}
-.rec-head h2{font-size:1.04rem}
+.rec-head{margin:13px 2px 8px;gap:14px}
+.rec-head h2{font-size:1.04rem;gap:5px}
+.rec-head h2 small,.another small{color:#597292;font-size:.77rem;font-weight:500;font-variant-numeric:tabular-nums}
+.rec-head h2 small{background:#e4edfb;border-radius:14px;padding:3px 8px;white-space:nowrap}
 .rec-head h2 svg{color:#527bd2}
 .rec-head button{color:var(--blue);font-size:.87rem;min-height:40px}
 .recommendations{display:grid;gap:15px;align-items:start}
 .recommendation.panel{padding:18px 18px 12px;border-radius:23px;overflow:hidden}
+.recommendations:has(.brief){gap:9px}
+.recommendations .recommendation.brief{padding:12px 14px;border-radius:18px}
+.novels .brief .rec-summary{align-items:center;gap:12px}
+.brief .cover-art{width:51px;height:71px;padding:7px 5px 5px 8px}
+.brief .cover-art b{font-size:9px}
+.brief .cover-art:after{width:12px;height:12px;bottom:10px;right:6px}
+.brief .rec-copy strong{font-size:.96rem;line-height:1.3;margin:4px 0}
+.brief .rec-author{display:block;font-size:.76rem}
+.novels .other-books{min-height:40px;text-align:left;justify-content:flex-start;display:flex;margin-top:6px;color:var(--blue);overflow-wrap:anywhere}
+.novels .other-books svg{flex:none}
 .novels .rec-summary{width:100%;text-align:left;align-items:flex-start;justify-content:flex-start;gap:15px}
 .cover-art{
   --a:#b6ddff;--b:#8eafde;--c:#2a5686;position:relative;isolation:isolate;width:72px;height:98px;
@@ -104,6 +116,10 @@
 .recover{margin-bottom:9px}
 .recover button{flex:none;color:var(--blue);min-height:36px}
 @media(max-width:365px){
+  .rec-head{gap:8px}
+  .rec-head h2{font-size:.96rem}
+  .rec-head h2 small{font-size:.72rem;padding:3px 5px}
+  .rec-head button{gap:3px;font-size:.81rem}
   .library-tabs button{font-size:.85rem}
   .novel-filter{gap:5px}
   .novel-filter select,.novel-filter button{font-size:.77rem;padding-left:7px}

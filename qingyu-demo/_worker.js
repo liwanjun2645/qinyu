@@ -1,6 +1,26 @@
 // src/boards.js
-var tomatoCategories = { 1139: "\u53E4\u98CE\u4E16\u60C5", 246: "\u5BAB\u6597\u5B85\u6597", 253: "\u53E4\u8A00\u8111\u6D1E", 267: "\u73B0\u8A00\u8111\u6D1E", 79: "\u5E74\u4EE3", 747: "\u5973\u9891\u60AC\u7591", 24: "\u5FEB\u7A7F", 23: "\u79CD\u7530", 749: "\u9752\u6625\u751C\u5BA0", 748: "\u8C6A\u95E8\u603B\u88C1", 248: "\u7384\u5E7B\u8A00\u60C5", 539: "\u60AC\u7591\u8111\u6D1E", 750: "\u804C\u573A\u5A5A\u604B", 1017: "\u6C11\u56FD\u8A00\u60C5" };
-var newCategories = [246, 253, 267, 79, 747, 24, 1139];
+var categories = [
+  [246, "\u5BAB\u6597\u5B85\u6597"],
+  [747, "\u5973\u9891\u60AC\u7591"],
+  [79, "\u5E74\u4EE3"],
+  [267, "\u73B0\u8A00\u8111\u6D1E"],
+  [253, "\u53E4\u8A00\u8111\u6D1E"],
+  [23, "\u79CD\u7530"],
+  [24, "\u5FEB\u7A7F"],
+  [1139, "\u53E4\u98CE\u4E16\u60C5"],
+  [749, "\u9752\u6625\u751C\u5BA0"],
+  [750, "\u804C\u573A\u5A5A\u604B"],
+  [748, "\u8C6A\u95E8\u603B\u88C1"],
+  [1017, "\u6C11\u56FD\u8A00\u60C5"],
+  [539, "\u60AC\u7591\u8111\u6D1E"],
+  [248, "\u7384\u5E7B\u8A00\u60C5"],
+  [745, "\u661F\u5149\u7480\u74A8"],
+  [8, "\u79D1\u5E7B\u672B\u4E16"],
+  [746, "\u6E38\u620F\u4F53\u80B2"],
+  [1015, "\u5973\u9891\u884D\u751F"]
+];
+var tomatoCategories = Object.fromEntries(categories);
+var categoryIds = categories.map(([id]) => id);
 
 // src/fiction.js
 var sources = { f: "\u756A\u8304\u5C0F\u8BF4", w: "\u5FAE\u4FE1\u8BFB\u4E66", j: "\u664B\u6C5F\u6587\u5B66\u57CE", q: "QQ \u9605\u8BFB", x: "\u6F47\u6E58\u4E66\u9662" };
@@ -153,7 +173,7 @@ var serverDay = () => new Date(Date.now() + 288e5).toISOString().slice(0, 10);
 var day = (s) => typeof s === "string" && /^20\d\d-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
 var capId = /^cap[a-f0-9]{32}$/;
 var text2 = (s, n) => typeof s === "string" && s.length <= n;
-var categories = ["\u7EA6\u4F1A", "\u65C5\u884C", "\u7F8E\u98DF", "\u65E5\u5E38", "\u6210\u957F", "\u5176\u4ED6"];
+var categories2 = ["\u7EA6\u4F1A", "\u65C5\u884C", "\u7F8E\u98DF", "\u65E5\u5E38", "\u6210\u957F", "\u5176\u4ED6"];
 async function initCapsules(db, q) {
   if (await q("SELECT name FROM sqlite_master WHERE type='table' AND name='qy_capsules'").first()) return;
   await db.batch([
@@ -201,7 +221,7 @@ async function plans(path, slot, { read, q, reply: reply2, fail: fail2 }) {
       if (typeof r.done !== "boolean") return fail2(400, "invalid");
       row = await q("UPDATE qy_records SET data=json_set(data,'$.doneOn',?,'$.by',?),updated=?,rev=rev+1 WHERE kind='wish' AND shared=1 AND id=? AND rev=?" + ret, r.done ? today : null, r.done ? slot : null, now, id, rev).first();
     } else {
-      if (!text2(title, 60) || !title.trim() || !text2(r.text, 500) || !categories.includes(r.category) || date2 !== "" && !day(date2)) return fail2(400, "invalid");
+      if (!text2(title, 60) || !title.trim() || !text2(r.text, 500) || !categories2.includes(r.category) || date2 !== "" && !day(date2)) return fail2(400, "invalid");
       const data = JSON.stringify({ title: title.trim(), category: r.category, text: r.text.trim(), date: date2, couple: true });
       row = rev ? await q("UPDATE qy_records SET data=json_patch(data,?),updated=?,rev=rev+1 WHERE kind='wish' AND id=? AND owner=? AND rev=?" + ret, data, now, id, slot, rev).first() : await q("INSERT OR IGNORE INTO qy_records(id,owner,kind,data,shared,updated) VALUES (?,?,'wish',?,1,?)" + ret, id, slot, data, now).first();
     }
@@ -476,26 +496,30 @@ function rankIds(html) {
 function tomatoBook(html, row, category, fresh, day2) {
   const b = state(html).page;
   if (!b.bookName || !b.author || !b.abstract || b.bookId !== row.bookId) return;
-  const tags = JSON.parse(b.categoryV2 || "[]").map((t) => t.Name).filter((t) => t && t.length < 16);
+  const labels = JSON.parse(b.categoryV2 || "[]");
+  const tags = labels.map((t) => t.Name).filter((t) => t && t.length < 16);
   const title = plain(b.bookName), author = plain(b.author), intro = excerpt(b.abstract);
   if (!title || title.length > 90 || !author || author.length > 60 || !intro || /[\ue000-\uf8ff]/.test(title + author + intro)) return;
-  if (!Number.isInteger(+row.currentPos) || +row.currentPos < 1) return;
-  const count = Number(row.read_count);
-  return {
+  const writer = /^\d{3,23}$/.test(b.authorId) ? String(b.authorId) : void 0;
+  const item = {
     id: "f" + b.bookId,
     title,
     author,
     intro,
-    category: tomatoCategories[category],
-    board: String(category),
+    writer,
     style: tags.slice(0, 9).join(" "),
-    fresh,
-    rank: Number(row.currentPos),
     day: day2,
     done: b.creationStatus == null ? void 0 : Number(b.creationStatus) === 0,
     words: Number(b.wordNumber) || void 0,
-    readers: count > 0 ? count : void 0
+    readers: Number(row.read_count ?? b.readCount) > 0 ? Number(row.read_count ?? b.readCount) : void 0
   };
+  if (row.writer) {
+    if (writer !== row.writer || !tags.length) return;
+    const category2 = labels.find((t) => t.MainCategory)?.Name || tags[0];
+    return { ...item, category: category2 };
+  }
+  if (!Number.isInteger(+row.currentPos) || +row.currentPos < 1) return;
+  return { ...item, category: tomatoCategories[category], board: String(category), fresh, rank: Number(row.currentPos) };
 }
 async function publicHTML(url, signal) {
   const r = await fetch(url, { redirect: "manual", signal, headers: { Accept: "text/html" }, cf: { cacheTtlByStatus: { "200-299": 21600, "400-599": 0 } } });
@@ -509,7 +533,7 @@ async function tomatoFeed(req, path, reply2, fail2, ctx) {
   const match = path.match(/^tomato\/([12])_(\d{1,4})$/);
   if (!match || req.method !== "GET") return fail2(404, "missing");
   const fresh = match[1] === "1", category = Number(match[2]);
-  if (!tomatoCategories[category] || fresh && !newCategories.includes(category)) return fail2(404, "missing");
+  if (!categoryIds.includes(category)) return fail2(404, "missing");
   const cache = globalThis.caches?.default;
   const key = new Request(new URL(req.url).origin + "/wall/tomato/" + match[1] + "_" + category);
   const hit = await cache?.match(key);
