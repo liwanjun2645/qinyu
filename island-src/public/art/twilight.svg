@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 255" preserveAspectRatio="none" fill="none">
+ <defs>
+  <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdfc2"/><stop stop-color="#d7c8ea" offset=".34"/><stop stop-color="#a0c6f6" offset="1"/></linearGradient>
+  <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#8999e4"/><stop offset="1" stop-color="#708dcf"/></linearGradient>
+  <path id="spark" fill="#fff9d6" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/>
+ </defs>
+ <g fill="#fff9ef">
+  <path opacity=".69" d="M95 106q11-14 25-11 7-25 34-21 6-21 28-16 11-16 33-9 9 4 15 15 13-8 24 7 20-1 27 12 16-2 21 10 23-2 28 7z"/>
+  <path opacity=".76" d="M415 61q10-13 25-8 6-20 25-19 4-24 35-19v50z"/>
+  <circle cx="317" cy="12" r="1.9"/><circle cx="270" cy="35" r="1.4"/><circle cx="247" cy="14" r="1.6"/><circle cx="432" cy="75" r="1.9"/>
+  <circle cx="461" cy="10" r="2"/><circle cx="357" cy="67" r="1.3"/><circle cx="403" cy="10" r="1.3"/>
+ </g>
+ <g fill="#fff7d1"><path d="M364 13a26 26 0 1 0 31 31 27 27 0 0 1-31-31"/></g>
+ <use href="#spark" transform="translate(304 52)"/><use href="#spark" transform="translate(407 28) scale(.76)"/><use href="#spark" transform="translate(464 83) scale(.7)"/><use href="#spark" transform="translate(190 16) scale(.52)"/>
+ <path fill="#baaade" d="M0 146q88-54 140-23 35-22 100-5 30-18 62-3 32 0 42 13 22-9 50-8 46-34 106-27v79H0z"/>
+ <path fill="#a7a6db" d="M0 123Q126 98 260 145q60-11 125-9 50-22 115-39v80H0Z"/>
+ <path fill="url(#lake)" d="M0 144h500v111H0Z"/>
+ <path stroke="#fff7d9" stroke-linecap="round" stroke-width="3" d="M292 151h43m9 0h9m-46 9h54m26-9h22m-88 17h60m13 0h17m-64 10h32m-95-7h24m-123-19h47m14 0h10m-83 9h15m30 21h35m-8 9h13"/>
+ <path fill="url(#hill)" d="M0 221q110-23 225 0c59-35 155-20 275-53v87H0Z"/>
+ <path fill="#819de2" d="M0 207q56-20 130 0t128 16q164-28 242-4v36H0Z"/>
+ <g fill="#ffe7b3"><circle cx="236" cy="213" r="3"/><circle cx="257" cy="202" r="2.4"/><circle cx="473" cy="198" r="2.6"/><circle cx="456" cy="213" r="3"/></g>
+</svg>

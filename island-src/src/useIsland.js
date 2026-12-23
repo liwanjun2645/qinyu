@@ -3,8 +3,8 @@ import {cleanPhotos,backup,persist,preparePhoto} from './client'
 import {useSpace} from './space'
 import {blank,examples,eventsWithSystem,together,today,addDays,occurrence,upcoming,shiftMonth,moods,responses,units,validDate,cnDate} from './model'
 const clone=o=>JSON.parse(JSON.stringify(o))
-export function useIsland(){
-  const page=ref('home'),screen=ref('gift'),rows=ref([]),notice=ref(''),todayKey=ref(today())
+export function useIsland(visited=false){
+  const page=ref('home'),screen=ref(visited?'island':'gift'),rows=ref([]),notice=ref(''),todayKey=ref(today())
   const modal=ref(''),draft=ref(null),busy=ref(false),problem=ref(''),viewer=ref(null),moodOnly=ref(false),working=ref(''),downloads=ref([])
   const selected=ref(todayKey.value),filter=ref('全部'),type=ref('全部'),state=ref('全部'),view=ref('情侣相册'),search=ref(''),tagText=ref('')
   const account=useSpace({rows,modal,busy,draft,viewer,problem,working,toast,release,reset(){
@@ -53,14 +53,11 @@ export function useIsland(){
       return {d,active:d===selected.value,muted:!d.startsWith(month.value),event:monthEvents.value.some(r=>r.on===d),entry:entries.value.some(r=>r.date===d),plan:plans.value.some(r=>r.date===d)}
     })
   })
-  const hour=ref(0)
   function clock(){
     const prev=todayKey.value
     todayKey.value=today()
     if(selected.value===prev)selected.value=todayKey.value
-    hour.value=new Date(Date.now()+28800000).getUTCHours()
   }
-  const greeting=computed(()=>hour.value<6?'夜深了':hour.value<12?'早上好':hour.value<14?'中午好':hour.value<18?'下午好':'晚上好')
   let interval,toastTimer,initial='',touchX=0
   function toast(msg){
     notice.value=msg;clearTimeout(toastTimer)
@@ -70,7 +67,10 @@ export function useIsland(){
     screen.value='island'
     window.scrollTo(0,0)
   }
-  function replay(){close();screen.value='gift';window.scrollTo(0,0)}
+  function replay(mode='mail'){
+    if(busy.value)return
+    close();screen.value=mode;window.scrollTo(0,0)
+  }
   function go(next,choice){
     if(busy.value)return
     close();page.value=next;filter.value=choice||'全部';type.value='全部';state.value='全部';search.value=''
@@ -260,5 +260,5 @@ export function useIsland(){
     window.addEventListener('keydown',key);window.addEventListener('beforeunload',exitWarning);document.addEventListener('visibilitychange',clock)
   })
   onBeforeUnmount(()=>{clearInterval(interval);clearTimeout(toastTimer);release();cleanPhotos([]);window.removeEventListener('keydown',key);window.removeEventListener('beforeunload',exitWarning);document.removeEventListener('visibilitychange',clock)})
-  return {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}
+  return {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}
 }

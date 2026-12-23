@@ -5,10 +5,14 @@ import Share from '../src/Share.vue'
 import PlanSheet from '../src/PlanSheet.vue'
 import QRCode from 'qrcode'
 import {giftDay,together,examples,today,blank,eventsWithSystem} from '../src/model.js'
+import {createWelcome,notes,scenes,welcomeKey} from '../src/welcome.js'
 import {persist,cleanPhotos} from '../src/client'
 import {readFileSync,readdirSync} from 'node:fs'
 let w
 beforeEach(()=>{
+  localStorage.clear()
+  sessionStorage.clear()
+  history.replaceState({},'','/')
   window.scrollTo=vi.fn()
   globalThis.fetch=vi.fn(()=>{throw Error('No network in demo')})
   window.confirm=()=>true
@@ -23,7 +27,7 @@ async function enter(){
   w=mount(App)
   expect(w.get('.invite h1').text()).toBe('给最爱的你')
   await click('.open-button')
-  expect(w.get('.handwritten').text()).toContain('见字如面')
+  expect(notes).toContain(w.get('.handwritten').text())
   await click('.paper .primary')
   expect(w.get('.trial-chip').text()).toBe('体验版')
 }
@@ -36,9 +40,16 @@ test('no account needed, local changes end on page close',async()=>{
   await click('.avatar')
   expect(w.text()).toContain('日记、普通相册和收藏在刷新后清空')
   expect(w.text()).not.toContain('登录账号')
-  w.unmount();await enter()
+  w.unmount();w=mount(App);await flushPromises()
+  expect(w.find('.invite').exists()).toBe(false)
+  expect(w.find('.hero').exists()).toBe(true)
   expect(w.text()).not.toContain('测试新心情')
-  expect(localStorage.length).toBe(0)
+  expect(Object.keys(localStorage)).toEqual([welcomeKey])
+  const state=JSON.parse(localStorage.getItem(welcomeKey))
+  expect(Object.keys(state).sort()).toEqual(['first','line','note','scene','title','visited'])
+  expect(state.visited).toBe(true)
+  expect(Number.isInteger(state.first)).toBe(true)
+  for(const key of ['line','note','scene','title'])expect(state[key].every(Number.isInteger)).toBe(true)
 })
 test('访客能浏览愿望和胶囊入口，写入前须登录双人空间',async()=>{
   await enter()
@@ -138,7 +149,8 @@ test('release limits private album operations to the same origin and isolates cl
       expect(code).not.toMatch(/https?:\/\/|localStorage|XMLHttpRequest/)
       continue
     }
-    expect(code).not.toMatch(/\/api\/|signin-with-chatgpt|signout-with-chatgpt|fetch\(|localStorage|indexedDB|XMLHttpRequest|\.chatgpt\.site/)
+    expect(code).not.toMatch(/\/api\/|signin-with-chatgpt|signout-with-chatgpt|fetch\(|indexedDB|XMLHttpRequest|\.chatgpt\.site/)
+    if(f!=='welcome.js')expect(code).not.toMatch(/localStorage|sessionStorage/)
   }
 })
 
@@ -154,11 +166,95 @@ test('点探头小狗可拆信，首页小狗能打开相同天数的故事卡�
   expect(art).toMatch(/^(?:\/art\/friends\.svg$|data:image\/svg\+xml,)/)
   await click('.paper .primary')
   expect(w.get('.love-day strong').text()).toBe(count)
-  expect(w.get('.day-pups img').attributes('src')).toBe(art)
+  expect(scenes.map(s=>'/art/'+s.art+'.svg')).toContain(w.get('.day-pups img').attributes('src'))
   await click('.day-pups')
   expect(w.get('.puppy-print img').attributes('alt')).toContain('小金毛抱住')
   expect(w.get('.puppy-print img').attributes('src')).toMatch(/^(?:\/art\/valentine\.svg$|data:image\/svg\+xml,)/)
   expect(w.get('.story-hero strong').text()).toBe(count)
   await click('.story-hero button')
   expect(w.get('input[type=date]').element.value).toBeTruthy()
+})
+
+test('初次拆信、换一封、再次打开直达首页，第一封信可以重读，设置不再编辑信',async()=>{
+  w=mount(App)
+  await click('.open-button')
+  const first=w.get('.handwritten').text()
+  await click('.next-note')
+  const second=w.get('.handwritten').text()
+  expect(second).not.toBe(first)
+  await click('.paper .primary')
+  const before=['.hero h1','.greeting-line','.day-pups img'].map(s=>w.get(s).element.outerHTML)
+  w.unmount();w=mount(App)
+  await flushPromises()
+  expect(w.find('.welcome').exists()).toBe(false)
+  for(const [i,s] of ['.hero h1','.greeting-line','.day-pups img'].entries())expect(w.get(s).element.outerHTML).not.toBe(before[i])
+  const heading=w.get('.hero h1').text()
+  await click('.island-mail')
+  expect([first,second]).not.toContain(w.get('.handwritten').text())
+  await click('.paper .primary')
+  expect(w.get('.hero h1').text()).toBe(heading)
+  await click('.avatar')
+  await w.findAll('.menu button').find(b=>b.text().includes('重读第一封信')).trigger('click')
+  await flushPromises()
+  expect(w.get('.handwritten').text()).toBe(first)
+  await click('.paper .primary')
+  await click('.avatar')
+  await w.findAll('.menu button').find(b=>b.text().includes('小岛设置')).trigger('click')
+  await flushPromises()
+  expect(w.find('form input[type=date]').exists()).toBe(true)
+  expect(w.find('form textarea').exists()).toBe(false)
+})
+test('跳过信封会记住选择，打开小说直链本身不消耗拆信机会',async()=>{
+  history.replaceState({},'','/?novels=1')
+  const orig=globalThis.fetch
+  globalThis.fetch=vi.fn(async()=>({ok:true,json:async()=>({books:[{id:'f123',title:'示例',author:'晴屿',category:'重生',rank:1}]})}))
+  try{
+    w=mount(App);await flushPromises()
+    expect(w.find('.novels').exists()).toBe(true)
+    w.unmount();w=null
+  }finally{globalThis.fetch=orig}
+  history.replaceState({},'','/')
+  w=mount(App)
+  await click('.skip-letter')
+  expect(w.find('.hero').exists()).toBe(true)
+  w.unmount();w=mount(App)
+  expect(w.find('.hero').exists()).toBe(true)
+  expect(createWelcome().first()).toBeUndefined()
+})
+test('首次看到信封后即使没有拆开，下次也直接到首页，并能主动读第一封',async()=>{
+  w=mount(App)
+  await flushPromises()
+  expect(w.find('.invite').exists()).toBe(true)
+  w.unmount();w=mount(App)
+  expect(w.find('.hero').exists()).toBe(true)
+  expect(createWelcome().first()).toBeUndefined()
+  await click('.island-mail')
+  expect(w.get('.handwritten').text()).toBe(createWelcome().first())
+})
+test('重读第一封后点换一封，即便新一轮也不会再次显示同一封',()=>{
+  const welcome=createWelcome()
+  vi.spyOn(Math,'random').mockReturnValue(0)
+  const first=welcome.newLetter()
+  for(let i=1;i<notes.length;i++)welcome.newLetter()
+  expect(welcome.newLetter(first)).not.toBe(first)
+})
+test('每轮信件都不重复，跨轮避开上一封，重置只操作开场记录',()=>{
+  const messages=Array.from({length:notes.length},()=>createWelcome().newLetter())
+  expect(new Set(messages).size).toBe(20)
+  const another=createWelcome()
+  expect(another.newLetter()).not.toBe(messages.at(-1))
+  expect(another.first()).toBe(messages[0])
+  another.restart()
+  expect(createWelcome().visited).toBe(false)
+  expect(createWelcome().first()).toBeUndefined()
+})
+test('浏览器拒绝本地存储或记录损坏时仍可正常拆信和随机换信',()=>{
+  localStorage.setItem(welcomeKey,'{"first":"secret","visited":"x","note":[10000]}')
+  expect(createWelcome().visited).toBe(false)
+  vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error('unavailable')})
+  const welcome=createWelcome()
+  const first=welcome.newLetter()
+  expect(notes).toContain(first)
+  expect(welcome.newLetter()).not.toBe(first)
+  expect(welcome.first()).toBe(first)
 })

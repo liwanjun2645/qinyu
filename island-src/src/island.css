@@ -363,3 +363,37 @@ button.tick-wish span{transition:background-color .15s,border-color .15s}
   button:active{opacity:.72}
   .moods button:hover svg{transform:none}
 }
+
+/* Compact, non-blocking welcome for returning visitors. */
+.hero-date{width:100%}
+.hero .island-mail{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
+  flex:none;border:1px solid #ffffff94;border-radius:30px;padding-inline:15px;
+  background:#ffffffa6;color:#214d7d;font-size:.88rem;font-weight:600;box-shadow:0 4px 12px #2253840d
+}
+.hero .greeting-line{font-size:1rem;line-height:1.55;color:#3a5a78;max-width:52%;text-wrap:pretty}
+main.view-home .hero.meadow{background:linear-gradient(145deg,#d6f4ff,#aee2f8 49%,#d8f3d8)}
+.hero.meadow:before{background-image:url(/art/field.svg)}
+main.view-home .hero.twilight{background:linear-gradient(160deg,#c5dcff,#c8d1ff 45%,#ffe0d6 78%,#fee5d1)}
+.hero.twilight:before{background-image:url(/art/twilight.svg)}
+.hero.twilight .day-pups{width:min(26%,245px);right:11%;bottom:13%}
+@media(min-width:761px){
+ .hero-date .island-mail{position:absolute;right:3.6%;top:23px}
+ .hero.twilight:before{background-size:100% 93%;background-position:right bottom}
+}
+@media(max-width:760px){
+ main.view-home .hero{padding-top:calc(var(--bar) + 9px + env(safe-area-inset-top));padding-bottom:70px;gap:5px}
+ .hero .greeting-line{font-size:.88rem;max-width:63%;min-height:22px}
+ .hero .island-mail{font-size:.8rem;padding:0 12px;min-height:37px}
+ .hero-date{margin-bottom:2px;gap:3px}
+ .hero .primary{margin-top:7px}
+ .hero.meadow:before{background:linear-gradient(105deg,#e4f7ffd1 4%,#cff0fbad 35%,transparent 65%),url(/art/field.svg) center bottom/100% min(70%,53vw) no-repeat}
+ .hero.twilight:before{background:linear-gradient(110deg,#d6e9ffb3 20%,#dfecff9c 43%,transparent 64%),url(/art/twilight.svg) center bottom/100% min(72%,56vw) no-repeat}
+ .hero.twilight .day-pups{width:min(32vw,162px);right:9%;bottom:14%}
+ .hero .day-pups{width:min(45vw,242px)}
+}
+@media(max-width:365px){
+ .hero .greeting-line{font-size:.8rem}
+ .hero .island-mail{font-size:.75rem;gap:4px;padding:0 10px}
+ .hero .day-pups{width:43vw}
+}

@@ -1,25 +1,31 @@
 <script setup>
-import {ref,inject} from 'vue'
-import {MailOpen, Music2, Pause, Heart, Shell} from 'lucide-vue-next'
-defineProps({days:Number,letter:String,loading:Boolean})
+import {ref,inject,nextTick} from 'vue'
+import {MailOpen, Music2, Pause, Heart, Shell, RefreshCw, ChevronRight} from 'lucide-vue-next'
+const props=defineProps({days:Number,direct:Boolean,initial:String,draw:{type:Function,required:true}})
 defineEmits(['enter'])
-const opened=ref(false)
+const letter=ref(props.initial||(props.direct?props.draw():''))
+const paper=ref(null)
+function drawLetter(){
+  letter.value=props.draw(letter.value)
+  nextTick(()=>{if(paper.value)paper.value.scrollTop=0})
+}
 const {playing,toggle,unavailable:failed}=inject('music')
 </script>
 <template>
 <section class="welcome">
   <header class="gift-header">
     <div class="wordmark"><img src="/island.svg" alt=""><b>晴屿</b><span>Her Little Island</span></div>
+    <button class="skip-letter" @click="$emit('enter')">{{direct?'返回':'先去首页'}}<ChevronRight :size="15"/></button>
     <button class="music" :aria-label="playing?'暂停音乐':'播放音乐'" :aria-pressed="playing" @click="toggle"><Pause v-if="playing" :size="20"/><Music2 v-else :size="22"/></button>
     <small v-if="failed">请再点一次播放</small>
   </header>
   <Transition name="reveal" mode="out-in">
-  <div v-if="!opened" class="intro">
+  <div v-if="!letter" class="intro">
     <div class="invite">
       <h1>给最爱的你<svg viewBox="0 0 53 46" fill="none" aria-hidden="true"><path d="M11 41C-5 5 11-5 21 17C42-10 63 10 11 41Z" stroke="#383349" fill="#ff8680" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 19Q9 12 12 13" stroke="white" stroke-width="3.1" stroke-linecap="round"/></svg></h1>
       <div class="days-line"><i/>我们在一起的第 <strong>{{ days }}</strong> 天<i/></div>
     </div>
-    <button type="button" class="envelope" aria-label="打开信封" @click="opened=true">
+    <button type="button" class="envelope" aria-label="打开信封" @click="drawLetter">
       <img class="mail-pups" src="/art/delivery.svg" width="600" height="466" alt="小白和小金毛一起送来贴着小猫邮票的信" fetchpriority="high">
       <span>To my love<svg viewBox="0 0 135 15" fill="none"><path d="M4 12Q64 -1 129 6Q79 6 49 12" stroke="currentColor" stroke-linecap="round" stroke-width="1.65"/></svg></span>
       <svg class="post" viewBox="0 0 200 154" fill="none" aria-hidden="true">
@@ -28,17 +34,20 @@ const {playing,toggle,unavailable:failed}=inject('music')
         <path d="M130 54L129 37L191 6L141 42Z" fill="#a6cffa"/><path d="M128 37L191 6L141 42L169 63M141 42L130 55" stroke="#465b7c" stroke-width="2.4" stroke-linejoin="round"/>
       </svg>
     </button>
-    <button class="open-button" @click="opened=true"><MailOpen :size="21"/>拆开这封信</button>
+    <button class="open-button" @click="drawLetter"><MailOpen :size="21"/>拆开这封信</button>
   </div>
   <div v-else class="letter-outer">
-    <article class="paper">
+    <article ref="paper" class="paper">
       <div class="letter-seal"><Heart fill="currentColor" :size="18"/></div>
-      <div class="handwritten">{{loading?'正在取信…':letter}}</div>
+      <div class="letter-text" aria-live="polite"><div class="handwritten" :key="letter">{{letter}}</div></div>
       <div class="letter-end">
         <img src="/art/friends.svg" alt="一起靠在花丛里的小白和小金毛">
         <div class="signed">Her Little Island</div>
       </div>
-      <button class="primary" :disabled="loading" @click="$emit('enter')"><Shell :size="20"/>{{ loading?'正在上岛…':'进入晴屿' }}</button>
+      <div class="note-actions">
+        <button class="next-note" @click="drawLetter"><RefreshCw :size="16"/>换一封</button>
+        <button class="primary" @click="$emit('enter')"><Shell :size="18"/>{{direct?'回到晴屿':'进入晴屿'}}</button>
+      </div>
     </article>
   </div>
   </Transition>
@@ -51,6 +60,26 @@ const {playing,toggle,unavailable:failed}=inject('music')
 }
 .gift-header{position:absolute;display:flex;align-items:center;justify-content:space-between;left:4%;right:4%;top:calc(3.8vh + env(safe-area-inset-top));z-index:2}
 .gift-header .wordmark{font-size:1.22rem}
+.skip-letter{display:inline-flex;align-items:center;gap:1px;margin-left:auto;margin-right:11px;min-height:42px;color:#254c76;font-size:.88rem;font-weight:550}
+.gift-header small{position:absolute;top:100%;right:0}
+.gift-header .music{flex:none}
+.letter-text,.letter-end,.letter-seal,.note-actions{flex-shrink:0}
+.letter-text{width:100%}
+.note-actions{display:flex;align-items:center;justify-content:center;width:100%;gap:14px}
+.note-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 20px;font-size:.94rem}
+.next-note{color:#2b5e94;background:#e5f2ff;border-radius:18px;font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+ .handwritten{animation:ink-in .26s ease-out}
+ @keyframes ink-in{from{opacity:.2;transform:translateY(4px)}}
+}
+@media(max-width:410px){
+ .gift-header .wordmark span{display:none}
+ .note-actions{gap:9px}
+ .note-actions button{padding:0 14px;gap:5px;font-size:.89rem}
+}
+@media(max-width:345px){
+ .note-actions button{padding:0 11px}
+}
 .music,.open-button{
   display:flex;align-items:center;justify-content:center;border-radius:99px;
   border:2px solid var(--ink);background:#fffdf6;box-shadow:0 3px 0 var(--ink);

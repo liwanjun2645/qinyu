@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref,shallowRef,provide,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {Music2,Pause,House,Images,BookHeart,Heart,CalendarDays,Camera,ChevronRight,ChevronLeft,Sun,Plus,PenLine,PawPrint,Search,X,Settings,Trash2,Download,Mail,RotateCcw,Star,Check,ImagePlus,CalendarHeart,NotebookPen,CalendarPlus} from 'lucide-vue-next'
-import {cnDate,week,photoUrl,types,states,moods,responses,units,tags,categories,dayDiff} from './model'
+import {cnDate,week,photoUrl,types,states,moods,responses,units,tags,categories,dayDiff,defaultNote} from './model'
 import Welcome from './Welcome.vue'
 import Entry from './Entry.vue'
 import PhotoActions from './PhotoActions.vue'
@@ -15,7 +15,9 @@ import Pets from './Pets.vue'
 import Study from './Study.vue'
 import {studyLocation,studyUrl,defaultPassage} from './verses'
 import {useIsland} from './useIsland'
-const {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,greeting,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland()
+import {createWelcome} from './welcome'
+const welcome=createWelcome()
+const {account,wishes,capsules,selectedPlans,newPlan,act,page,screen,rows,notice,todayKey,modal,draft,busy,problem,viewer,moodOnly,working,downloads,selected,filter,type,state,view,search,tagText,prefs,days,entries,books,recentBooks,events,nextEvents,daily,response,gallery,timeline,journals,results,month,selectedEvents,selectedEntries,grid,enter,replay,go,close,edit,settings,newEntry,newBook,newEvent,mood,save,remove,quick,increment,pick,removePhoto,photoList,openAlbum,changeEntry,cover,see,slide,startTouch,endTouch,favorite,shift,personal,exportData,addTag}=useIsland(welcome.visited)
 import MusicWall from './MusicWall.vue'
 import SignIn from './SignIn.vue'
 import Portrait from './Portrait.vue'
@@ -44,6 +46,7 @@ function openSpace(){
   modal.value=slot.value?'inbox':'login'
 }
 watch(slot,v=>{
+  if(screen.value==='archive')enter()
   const reading=v&&section.value==='小说推荐'
   note.value='';studio.value=null;section.value='兴趣收藏'
   if(reading)nextTick(()=>jump('novels'))
@@ -54,7 +57,12 @@ const {playing,unavailable,toggle}=music
 provide('music',music)
 const nav=[['home','首页','首页',House],['diary','生活记录','记录',Images],['books','兴趣收藏','收藏',BookHeart],['story','我们的故事','我们',Heart],['calendar','纪念日历','日历',CalendarDays]]
 function restart(){
-  if(confirm('重新拆信会清空本次体验记录，音乐相册会保留。确定继续吗？'))location.reload()
+  if(!confirm('重新拆信会清空本次体验记录，音乐相册会保留。确定继续吗？'))return
+  welcome.restart()
+  const url=new URL(location.href)
+  url.searchParams.delete('novels')
+  history.replaceState({},'',url)
+  location.reload()
 }
 const section=ref('兴趣收藏')
 const preferences=computed(()=>prefs.value.likes||[])
@@ -68,10 +76,9 @@ function openShelf(){
   jump('books')
   type.value='小说'
 }
-onMounted(()=>{
-  if(new URLSearchParams(location.search).get('novels')!=='1')return
+if(new URLSearchParams(location.search).get('novels')==='1'){
   enter();jump('novels')
-})
+}
 function like(ids){quick({...prefs.value,likes:ids},ids.length>preferences.value.length?'已加入喜欢':'已取消喜欢')}
 const title=computed(()=>({wish:draft.value?.id?'编辑愿望':'许个愿望',capsule:'写时光胶囊',plan:draft.value?.kind==='wish'?'愿望详情':'时光胶囊',login:'双人空间',inbox:'悄悄话',detail:'共同回忆',entry:moodOnly.value?'记录心情':draft.value?.id?'编辑记录':'记录生活',book:draft.value?.id?'编辑收藏':'添加收藏',event:draft.value?.id?'编辑纪念日':'添加纪念日',prefs:'小岛设置',personal:'个人空间',milestone:'第 1000 天'})[modal.value])
 const relative=d=>dayDiff(d,todayKey.value)===0?'今天':dayDiff(d,todayKey.value)+' 天后'
@@ -116,6 +123,19 @@ const eventsPast=computed(()=>events.value.filter(e=>!e.repeat&&e.date<todayKey.
 
 // Keep the same in-memory island (and any local photos) on both sides of the reader.
 const passage=shallowRef(studyLocation())
+const greeting=shallowRef(null)
+watch([screen,page,passage],([view,tab,poem])=>{
+  if(!greeting.value&&view==='island'&&tab==='home'&&!poem)greeting.value=welcome.home()
+},{immediate:true})
+const archived=computed(()=>slot.value&&prefs.value.letter!==defaultNote?prefs.value.letter:'')
+function restored(event){
+  if(event.persisted&&screen.value==='island'&&page.value==='home'&&!passage.value)greeting.value=welcome.home()
+}
+onMounted(()=>{
+  if(screen.value==='gift'&&!passage.value)welcome.arrive()
+  window.addEventListener('pageshow',restored)
+})
+onBeforeUnmount(()=>window.removeEventListener('pageshow',restored))
 watch(passage,p=>{if(p)music.pause()})
 let homeY=0
 function openStudy(){
@@ -143,7 +163,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
 </script>
 <template>
 <Study v-if="passage" :passage="passage" @choose="choosePassage" @leave="leaveStudy"/>
-<Welcome v-else-if="screen==='gift'" :letter="prefs.letter" :days="days" @enter="enter"/>
+<Welcome v-else-if="screen!=='island'" :direct="screen!=='gift'" :draw="welcome.newLetter" :initial="screen==='archive'?archived:screen==='first'?welcome.first():''" :days="days" @enter="enter"/>
 <template v-else>
   <header class="topbar" :class="{scrolled,light}">
     <div class="wrap row">
@@ -161,11 +181,15 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
   </header>
   <main ref="content" class="wrap" :class="'view-'+page">
     <template v-if="page==='home'">
-      <section class="hero">
-        <div class="today"><Sun :size="18"/>{{cnDate(todayKey,true)}}<i/>{{week(todayKey)}}</div>
-        <h1 :class="{long:prefs.name.length>4}">{{greeting}}，<wbr>{{prefs.name}}</h1>
+      <section class="hero" :class="greeting.scene.id">
+        <div class="row hero-date">
+          <div class="today"><Sun :size="18"/>{{cnDate(todayKey,true)}}<i/>{{week(todayKey)}}</div>
+          <button class="island-mail end" @click="replay()"><Mail :size="16"/>小岛来信</button>
+        </div>
+        <h1 :class="{long:prefs.name.length>4}">{{greeting.title}}，<wbr>{{prefs.name}}</h1>
+        <p class="greeting-line">{{greeting.line}}</p>
         <button class="love-day" @click="jump('story')"><Heart :size="16"/>在一起的第 <strong>{{days}}</strong> 天<ChevronRight :size="14"/></button>
-        <button class="day-pups" aria-label="和小狗一起看我们的故事" @click="jump('story')"><img src="/art/friends.svg" alt="靠在一起的小白和小金毛"/></button>
+        <button class="day-pups" aria-label="和小狗一起看我们的故事" @click="jump('story')"><img :src="'/art/'+greeting.scene.art+'.svg'" :alt="greeting.scene.alt"/></button>
         <button class="primary" @click="newEntry()"><Camera :size="20"/>记录生活</button>
       </section>
     </template>
@@ -319,8 +343,9 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
       <div class="profile row"><Portrait v-if="slot" :face="prefs.face" :mood="daily?.mood"/><Cat v-else :mood="daily?.mood"/><div><h2>{{prefs.name}}</h2><small v-if="slot">{{identities[slot-1].name}} · 身份 {{slot}} · {{offline?'等待连接':'云端已连接'}}<br></small><small>{{entryCount}} 篇个人记录 · {{books.filter(b=>!b.sample).length}} 部作品</small></div></div>
       <div class="menu">
         <button @click="openSpace" :disabled="busy||checking"><Mail/>{{slot?'悄悄话':'双人空间'}}<small class="end">{{slot?(unread.length?unread.length+' 条未读':'写给'+partner?.name):'登录或首次开通'}}</small><ChevronRight/></button>
-        <button @click="settings" :disabled="busy"><Settings/>小岛设置<small class="end">称呼、来信、纪念日</small><ChevronRight/></button>
-        <button @click="replay" :disabled="busy"><Mail/>重读第一封信<ChevronRight class="end"/></button>
+        <button @click="settings" :disabled="busy"><Settings/>小岛设置<small class="end">称呼、纪念日</small><ChevronRight/></button>
+        <button v-if="welcome.first()" @click="replay('first')" :disabled="busy"><Mail/>重读第一封信<ChevronRight class="end"/></button>
+        <button v-if="archived" @click="replay('archive')" :disabled="busy"><Mail/>以前写的信<ChevronRight class="end"/></button>
         <button v-if="!slot" :disabled="busy" @click="quick({...prefs,samples:!prefs.samples},prefs.samples?'已隐藏示例，个人记录不受影响':'已显示示例')"><Images/>显示示例内容<i class="toggle end" :class="{on:prefs.samples}"/></button>
         <button v-if="!downloads.length" :disabled="busy" @click="exportData"><Download/>{{busy?working||'处理中…':'备份数据和照片'}}<ChevronRight class="end"/></button>
         <a v-for="file in downloads" :key="file.url" :href="file.url" :download="file.name"><Download/>下载 {{file.name}}</a>
@@ -392,8 +417,6 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
           <small v-if="slot">昵称和头像会展示给另一半，登录身份始终是「{{identities[slot-1].name}}」。</small>
           <label>正式在一起的日期<input type="date" v-model="draft.since" @change="draft.dateChosen=true" min="1900-01-01" :max="todayKey" required></label>
           <small>按北京时间计算，纪念日当天为第 1 天。</small>
-          <label>第一封信<textarea v-model="draft.letter" maxlength="1800" rows="10" required/></label>
-          <small>{{slot?'这里的日期和来信仅影响自己的空间。':'点「重读第一封信」查看本次修改。刷新后恢复原信。'}}</small>
         </template>
       </div>
       <footer class="sheet-footer">
