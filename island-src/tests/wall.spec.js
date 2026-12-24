@@ -245,3 +245,15 @@ test('阅读偏好与小说书架仅本人可见，跨端修改检查版本和�
   expect(items.find(x=>x.kind==='book')).toMatchObject({fictionId:book.fictionId,author:book.author})
   expect((await snapshot(b)).items).toEqual([])
 })
+test('40 个图鉴收藏只属于当前身份，拒绝重复、负数和未知品种',async()=>{
+  const a=await activate(1),b=await activate(2)
+  const likes=Array.from({length:40},(_,i)=>i)
+  const profile={id:'prefs1',kind:'prefs',face:'white',name:'晴晴',letter:'私密信',since:'2024-09-23',likes}
+  expect((await as(1,a.cookie,'save',profile)).status).toBe(200)
+  expect((await snapshot(a)).items.find(r=>r.kind==='prefs').likes).toEqual(likes)
+  expect((await snapshot(b)).items).toEqual([])
+  for(const invalid of [[0,0],[-1],[40],[1.5],['1']]){
+    expect((await as(1,a.cookie,'save',{...profile,likes:invalid})).status).toBe(400)
+  }
+  expect((await snapshot(a)).items.find(r=>r.kind==='prefs').likes).toEqual(likes)
+})

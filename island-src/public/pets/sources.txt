@@ -1,25 +1,163 @@
-Photos from Pexels · https://www.pexels.com/license/
-0 0 ragdoll https://www.pexels.com/photo/fluffy-ragdoll-cat-with-striking-blue-eyes-relaxing-29616972/
-0 1 ragdoll https://www.pexels.com/photo/relaxed-ragdoll-cat-resting-in-cardboard-bed-41132168/
-1 0 british shorthair https://www.pexels.com/photo/close-up-of-british-shorthair-cat-with-amber-eyes-39796902/
-1 1 british shorthair https://www.pexels.com/photo/gray-cat-in-close-up-shot-4089263/
-2 0 siamese cat https://www.pexels.com/photo/adorable-fluffy-kitten-18692550/
-2 1 siamese cat https://www.pexels.com/photo/siamese-cat-with-bright-blue-eyes-looking-curious-33660000/
-3 0 maine coon https://www.pexels.com/photo/close-up-of-maine-coon-17006168/
-3 1 maine coon https://www.pexels.com/photo/fluffy-car-with-green-eyes-19523234/
-4 0 persian cat https://www.pexels.com/photo/portrait-of-downy-cat-16285074/
-4 1 persian cat https://www.pexels.com/photo/fluffy-persian-cat-yawning-by-window-34786576/
-5 0 bengal cat https://www.pexels.com/photo/cat-standing-on-two-legs-and-looking-up-10418632/
-5 1 bengal cat https://www.pexels.com/photo/close-up-portrait-of-a-bengal-cat-with-intense-gaze-30189393/
-6 0 shiba inu https://www.pexels.com/photo/portrait-of-smiling-dog-16730750/
-6 1 shiba inu https://www.pexels.com/photo/portrait-of-a-shiba-dog-15585112/
-7 0 corgi https://www.pexels.com/photo/happy-smiling-corgi-14730839/
-7 1 corgi https://www.pexels.com/photo/close-up-shot-of-a-corgi-14730847/
-8 0 golden retriever https://www.pexels.com/photo/golden-retriever-enjoying-a-sunny-day-outdoors-40098533/
-8 1 golden retriever https://www.pexels.com/photo/golden-retriever-in-lush-outdoor-landscape-33800404/
-9 0 samoyed https://www.pexels.com/photo/charming-samoyed-in-warm-sunlight-outdoors-32544483/
-9 1 samoyed https://www.pexels.com/photo/relaxed-samoyed-at-an-outdoor-cafe-32910852/
-10 0 pomeranian https://www.pexels.com/photo/adorable-fluffy-pomeranian-on-brick-pathway-35692897/
-10 1 pomeranian https://www.pexels.com/photo/adorable-pomeranian-dog-outdoors-in-natural-setting-30637761/
-11 0 beagle https://www.pexels.com/photo/beagle-lying-on-green-grass-5283623/
-11 1 beagle https://www.pexels.com/photo/closeup-photo-of-tan-and-white-beagle-38010/
+晴屿 · 猫狗图鉴  |  Photos and clips from Pexels  |  https://www.pexels.com/license/
+Photos sized for the web. Video excerpts are resized and muted. Appearance examples only, not pedigree verification.
+
+0-0.jpg  Photo by Cats Coming on Pexels  https://www.pexels.com/photo/blue-eyed-ragdoll-cat-relaxing-indoors-29616974/
+0-1.jpg  Photo by Thomas Svensson on Pexels  https://www.pexels.com/photo/close-up-photo-of-a-cute-cat-5760298/
+0-2.jpg  Photo by Khalid on Pexels  https://www.pexels.com/photo/close-up-of-playful-ragdoll-kitten-licking-nose-38909058/
+0.mp4  Video by Bianca Ngt on Pexels  https://www.pexels.com/video/close-up-of-a-relaxed-ragdoll-cat-indoors-30181170/
+1-0.jpg  Photo by MUHAMMED ALI on Pexels  https://www.pexels.com/photo/british-shorthair-cat-with-striking-amber-eyes-34464846/
+1-1.jpg  Photo by Ioana Gradinar on Pexels  https://www.pexels.com/photo/regal-british-shorthair-cat-on-cat-tree-33711824/
+1-2.jpg  Photo by Musko io on Pexels  https://www.pexels.com/photo/british-shorthair-cat-lying-13369519/
+1.mp4  Video by celal keser on Pexels  https://www.pexels.com/video/adorable-british-shorthair-cat-in-living-room-41496245/
+2-0.jpg  Photo by Rafael Oliveira on Pexels  https://www.pexels.com/photo/siamese-cat-with-bright-blue-eyes-looking-curious-33660000/
+2-1.jpg  Photo by Natalia Sevruk on Pexels  https://www.pexels.com/photo/siamese-cat-with-striking-blue-eyes-indoors-33202420/
+2-2.jpg  Photo by Hellen Carol on Pexels  https://www.pexels.com/photo/portrait-of-a-siamese-cat-with-blue-eyes-40565803/
+2.mp4  Video by Oussama Benaziza on Pexels  https://www.pexels.com/video/a-person-holding-a-siamese-cat-14326398/
+3-0.jpg  Photo by Rodion Kutsaiev on Pexels  https://www.pexels.com/photo/close-up-of-maine-coon-17006168/
+3-1.jpg  Photo by Helena Jankovičová Kováčová on Pexels  https://www.pexels.com/photo/portrait-of-a-majestic-maine-coon-cat-41787634/
+3-2.jpg  Photo by Сергей Сёмин on Pexels  https://www.pexels.com/photo/maine-coon-in-close-up-photography-6133175/
+3.mp4  Video by RDNE Stock project on Pexels  https://www.pexels.com/video/a-person-petting-a-cat-7516652/
+4-0.jpg  Photo by Zineb Dehbi on Pexels  https://www.pexels.com/photo/adorable-white-persian-cat-posing-indoors-38262686/
+4-1.jpg  Photo by Christopher Welsch Leveroni on Pexels  https://www.pexels.com/photo/charming-persian-cat-with-striking-yellow-eyes-31322541/
+4-2.jpg  Photo by Bacon bacon on Pexels  https://www.pexels.com/photo/close-up-of-a-fluffy-ginger-persian-cat-36563775/
+4.mp4  Video by KATRIN BOLOVTSOVA on Pexels  https://www.pexels.com/video/a-white-persian-cat-7131832/
+5-0.jpg  Photo by Галина Ласаева on Pexels  https://www.pexels.com/photo/close-up-photo-of-adorable-cat-6548971/
+5-1.jpg  Photo by jerry 杰 on Pexels  https://www.pexels.com/photo/cat-on-white-background-16761419/
+5-2.jpg  Photo by Helena Jankovičová Kováčová on Pexels  https://www.pexels.com/photo/adorable-fluffy-kitten-20211114/
+5.mp4  Video by Vlada Karpovich on Pexels  https://www.pexels.com/video/close-up-of-a-pet-cat-8362674/
+6-0.jpg  Photo by Chris F on Pexels  https://www.pexels.com/photo/adorable-shiba-inu-dog-with-blue-background-39402606/
+6-1.jpg  Photo by Vitaly Gariev on Pexels  https://www.pexels.com/photo/photo-of-a-shiba-inu-dog-standing-on-grass-20897074/
+6-2.jpg  Photo by Moonther Aga on Pexels  https://www.pexels.com/photo/adorable-shiba-inu-puppy-in-stylish-harness-35526496/
+6.mp4  Video by Rin Gakusho on Pexels  https://www.pexels.com/video/a-dog-laying-on-a-couch-with-its-head-on-the-pillow-19892886/
+7-0.jpg  Photo by Anastasia Koren on Pexels  https://www.pexels.com/photo/corgi-dog-on-green-grass-9147415/
+7-1.jpg  Photo by Alina Skazka on Pexels  https://www.pexels.com/photo/happy-smiling-corgi-14730839/
+7-2.jpg  Photo by Elina Volkova on Pexels  https://www.pexels.com/photo/pembroke-welsh-corgi-puppy-on-grass-26843435/
+7.mp4  Video by Thirdman on Pexels  https://www.pexels.com/video/close-up-of-a-corgi-on-the-floor-9314165/
+8-0.jpg  Photo by Barnabas Davoti on Pexels  https://www.pexels.com/photo/playful-golden-retriever-with-ball-in-oslo-park-40098528/
+8-1.jpg  Photo by Tommes Frites on Pexels  https://www.pexels.com/photo/golden-retriever-in-lush-outdoor-landscape-33800404/
+8-2.jpg  Photo by Sema Selek on Pexels  https://www.pexels.com/photo/two-dogs-behind-a-gate-7635904/
+8.mp4  Video by Afrizal I S on Pexels  https://www.pexels.com/video/golden-retriever-relaxing-outdoors-on-a-sunny-day-36121834/
+9-0.jpg  Photo by Juan García on Pexels  https://www.pexels.com/photo/cute-white-long-coat-dog-in-close-up-shot-9280812/
+9-1.jpg  Photo by MAURO FOSSATI on Pexels  https://www.pexels.com/photo/fluffy-white-samoyed-sitting-outdoors-41194304/
+9-2.jpg  Photo by Joolsmagools ®️ on Pexels  https://www.pexels.com/photo/smiling-samoyeds-outdoors-in-ascot-vale-28730603/
+9.mp4  Video by Joolsmagools ®️ on Pexels  https://www.pexels.com/video/award-winning-samoyeds-at-dog-show-28730329/
+10-0.jpg  Photo by Sayak Mondal on Pexels  https://www.pexels.com/photo/pomeranian-dog-portrait-20561501/
+10-1.jpg  Photo by Müca 🇩🇪 Photography on Pexels  https://www.pexels.com/photo/portrait-of-a-fluffy-pomeranian-dog-38598062/
+10-2.jpg  Photo by Jayce Q on Pexels  https://www.pexels.com/photo/adorable-fluffy-pomeranian-on-brick-pathway-35692897/
+10.mp4  Video by Anna Bondarenko on Pexels  https://www.pexels.com/video/close-up-of-dog-5877818/
+11-0.jpg  Photo by Valeria Boltneva on Pexels  https://www.pexels.com/photo/photo-of-a-curious-dog-14116529/
+11-1.jpg  Photo by Jędrzej Koralewski on Pexels  https://www.pexels.com/photo/cute-beagle-puppy-dog-on-the-grass-28220888/
+11-2.jpg  Photo by Jędrzej Koralewski on Pexels  https://www.pexels.com/photo/cute-beagle-puppy-dog-on-the-grass-28220898/
+11.mp4  Video by Andrés Camacho on Pexels  https://www.pexels.com/video/adorable-beagle-puppy-outdoors-in-summer-36551087/
+12-0.jpg  Photo by Renato Rocca on Pexels  https://www.pexels.com/photo/close-up-portrait-of-a-russian-blue-cat-29446179/
+12-1.jpg  Photo by Amelie W on Pexels  https://www.pexels.com/photo/russian-blue-cat-in-close-up-photography-3825031/
+12-2.jpg  Photo by ra dt on Pexels  https://www.pexels.com/photo/close-up-shot-of-a-russian-blue-cat-12888013/
+12.mp4  Video by Magda Ehlers on Pexels  https://www.pexels.com/video/charming-russian-blue-cat-close-up-29758648/
+13-0.jpg  Photo by Berke Bayur on Pexels  https://www.pexels.com/photo/close-up-portrait-of-a-sphynx-cat-with-green-eyes-38682052/
+13-1.jpg  Photo by Anastasia Ilina-Makarova on Pexels  https://www.pexels.com/photo/bald-cat-on-table-10720370/
+13-2.jpg  Photo by KoolShooters on Pexels  https://www.pexels.com/photo/a-blue-eyed-sphynx-cat-7680672/
+13.mp4  Video by KoolShooters on Pexels  https://www.pexels.com/video/close-up-view-of-a-sphynx-cat-playing-with-a-string-7680661/
+14-0.jpg  Photo by Ellana Does Art on Pexels  https://www.pexels.com/photo/a-cat-outdoors-27039432/
+14-1.jpg  Photo by DANNIEL CORBIT on Pexels  https://www.pexels.com/photo/majestic-norwegian-forest-cat-in-spring-meadow-31739871/
+14-2.jpg  Photo by Lera Mk on Pexels  https://www.pexels.com/photo/a-cat-on-the-windowsill-10480356/
+14.mp4  Video by Havvanur Akın on Pexels  https://www.pexels.com/video/fluffy-white-cat-sitting-by-a-fence-outdoors-34753028/
+15-0.jpg  Photo by Elena Aellgie on Pexels  https://www.pexels.com/photo/cat-in-winter-18178485/
+15-1.jpg  Photo by Сергей Сёмин on Pexels  https://www.pexels.com/photo/portrait-of-a-beautiful-siberian-cat-5780906/
+15-2.jpg  Photo by Mesut Devrişoğlu on Pexels  https://www.pexels.com/photo/majestic-feline-with-fluffy-fur-outdoors-36064547/
+15.mp4  Video by Ninety Seven Years on Pexels  https://www.pexels.com/video/close-up-of-fluffy-grey-cat-at-home-36876487/
+16-0.jpg  Photo by Büşra TÜRK on Pexels  https://www.pexels.com/photo/close-up-of-gray-scottish-fold-cat-on-sofa-30990908/
+16-1.jpg  Photo by Matthew Uscenes on Pexels  https://www.pexels.com/photo/charming-scottish-fold-cat-on-red-sofa-38809716/
+16-2.jpg  Photo by Sofie Witters on Pexels  https://www.pexels.com/photo/cat-on-yellow-background-16579460/
+16.mp4  Video by celal keser on Pexels  https://www.pexels.com/video/playful-scottish-fold-cat-in-modern-living-room-39664162/
+17-0.jpg  Photo by Gregory Wolf on Pexels  https://www.pexels.com/photo/a-bernese-mountain-dog-on-the-grass-4173708/
+17-1.jpg  Photo by German Suarez on Pexels  https://www.pexels.com/photo/bernese-mountain-dog-sitting-on-rock-outdoors-35138348/
+17-2.jpg  Photo by Andrew Nevins on Pexels  https://www.pexels.com/photo/selective-focus-photo-of-a-bernese-mountain-dog-9996100/
+17.mp4  Video by Alena Darmel on Pexels  https://www.pexels.com/video/dogs-lying-on-the-floor-9033450/
+18-0.jpg  Photo by Chen EdisoN on Pexels  https://www.pexels.com/photo/close-up-portrait-of-a-devon-rex-cat-indoors-36039874/
+18-1.jpg  Photo by Chen EdisoN on Pexels  https://www.pexels.com/photo/devon-rex-cat-in-a-modern-indoor-setting-41678121/
+18-2.jpg  Photo by Chen EdisoN on Pexels  https://www.pexels.com/photo/devon-rex-cat-relaxing-by-a-window-37390945/
+18.mp4  Video by Micheal Tin on Pexels  https://www.pexels.com/video/close-up-of-cat-playing-13712945/
+19-0.jpg  Photo by Fujo Cdt on Pexels  https://www.pexels.com/photo/relaxed-american-shorthair-cat-indoors-38430292/
+19-1.jpg  Photo by Ruts Vakulenko on Pexels  https://www.pexels.com/photo/portrait-of-gray-cat-20374463/
+19-2.jpg  Photo by Gabriel Crişan on Pexels  https://www.pexels.com/photo/tabby-cat-2173009/
+19.mp4  Video by celal keser on Pexels  https://www.pexels.com/video/curious-tabby-cat-exploring-outdoors-34305807/
+20-0.jpg  Photo by Maarten Ceulemans on Pexels  https://www.pexels.com/photo/akita-inu-dog-in-sunlit-garden-setting-40029997/
+20-1.jpg  Photo by Gundula Vogel on Pexels  https://www.pexels.com/photo/majestic-akita-standing-on-paved-road-33154463/
+20-2.jpg  Photo by Gundula Vogel on Pexels  https://www.pexels.com/photo/portrait-of-akita-dog-21343535/
+20.mp4  Video by Yussuf Muradov on Pexels  https://www.pexels.com/video/white-akita-inu-dog-in-snowy-winter-scene-35643338/
+21-0.jpg  Photo by ivi nnnnnn on Pexels  https://www.pexels.com/photo/adorable-exotic-shorthair-cat-portrait-35316397/
+21-1.jpg  Photo by chang on Pexels  https://www.pexels.com/photo/adorable-black-and-white-exotic-shorthair-cat-34629290/
+21-2.jpg  Photo by Yazan Alhaija on Pexels  https://www.pexels.com/photo/an-exotic-shorthair-cat-sitting-on-a-radiator-in-sunlight-23230828/
+21.mp4  Video by Anna Bondarenko on Pexels  https://www.pexels.com/video/close-up-of-kittens-in-a-hat-9252775/
+22-0.jpg  Photo by RODOLPHE ASENSI on Pexels  https://www.pexels.com/photo/close-up-portrait-of-a-brown-border-collie-29033572/
+22-1.jpg  Photo by Brixiv on Pexels  https://www.pexels.com/photo/a-dog-catching-a-frisbee-6527909/
+22-2.jpg  Photo by Michal Petráš on Pexels  https://www.pexels.com/photo/border-collies-in-poprad-with-tatra-mountains-35271850/
+22.mp4  Video by Michal Petráš on Pexels  https://www.pexels.com/video/energetic-border-collie-playing-in-snow-34935656/
+23-0.jpg  Photo by David Gari on Pexels  https://www.pexels.com/photo/portrait-of-dog-with-open-mouth-9985395/
+23-1.jpg  Photo by Maksim Veter on Pexels  https://www.pexels.com/photo/dog-lying-down-on-floor-15448547/
+23-2.jpg  Photo by Genadi Yakovlev on Pexels  https://www.pexels.com/photo/black-labrador-sitting-by-stairs-14724293/
+23.mp4  Video by Aixa Carrasco on Pexels  https://www.pexels.com/video/playful-labrador-enjoying-a-beach-day-30800544/
+24-0.jpg  Photo by Kateryna Babaieva on Pexels  https://www.pexels.com/photo/black-and-white-siberian-husky-3715587/
+24-1.jpg  Photo by Julissa Pires on Pexels  https://www.pexels.com/photo/photo-of-a-siberian-husky-puppy-on-green-grass-5727100/
+24-2.jpg  Photo by Wolf Art on Pexels  https://www.pexels.com/photo/white-and-black-siberian-husky-running-on-the-ground-8661623/
+24.mp4  Video by iddea photo on Pexels  https://www.pexels.com/video/siberian-husky-sitting-on-rock-in-forest-29781558/
+25-0.jpg  Photo by David Brown on Pexels  https://www.pexels.com/photo/bichon-frise-dog-with-a-red-harness-16610587/
+25-1.jpg  Photo by jacky xing on Pexels  https://www.pexels.com/photo/white-bichon-frise-dog-in-a-basket-20512017/
+25-2.jpg  Photo by David Brown on Pexels  https://www.pexels.com/photo/cute-fluffy-dog-on-wood-in-nature-15824643/
+25.mp4  Video by Katya Wolf on Pexels  https://www.pexels.com/video/a-white-dog-sitting-on-a-rug-with-a-black-and-white-checkered-bandana-9425976/
+26-0.jpg  Photo by Nihal Arslan on Pexels  https://www.pexels.com/photo/adorable-brown-toy-poodle-sitting-indoors-29286576/
+26-1.jpg  Photo by Evgeniy Petkevich on Pexels  https://www.pexels.com/photo/toy-poodle-lying-on-a-chair-17279115/
+26-2.jpg  Photo by King Ho on Pexels  https://www.pexels.com/photo/playful-toy-poodle-enjoying-outdoors-35431044/
+26.mp4  Video by Anna Bondarenko on Pexels  https://www.pexels.com/video/close-up-of-a-woman-holding-toy-poodle-puppies-12768731/
+27-0.jpg  Photo by 준섭 윤 on Pexels  https://www.pexels.com/photo/cute-of-french-bulldog-on-blur-background-10497114/
+27-1.jpg  Photo by Mazin Omron on Pexels  https://www.pexels.com/photo/adorable-french-bulldog-puppy-portrait-33163397/
+27-2.jpg  Photo by Santa Cruz Photographer on Pexels  https://www.pexels.com/photo/a-french-bulldog-on-a-grassy-field-6929377/
+27.mp4  Video by Oğuz Döven on Pexels  https://www.pexels.com/video/adorable-french-bulldog-awaiting-treat-in-cozy-setting-30026787/
+28-0.jpg  Photo by Roksolana Ganitkevych on Pexels  https://www.pexels.com/photo/dachshund-lying-down-on-bed-20229531/
+28-1.jpg  Photo by Masood Aslami on Pexels  https://www.pexels.com/photo/adorable-long-haired-dachshund-running-in-autumn-park-30810869/
+28-2.jpg  Photo by Los Muertos Crew on Pexels  https://www.pexels.com/photo/close-up-photo-of-dogs-8229898/
+28.mp4  Video by urtimud.89 on Pexels  https://www.pexels.com/video/dog-biting-leash-10660961/
+29-0.jpg  Photo by Marian Havenga on Pexels  https://www.pexels.com/photo/german-shepherd-sitting-on-grass-18892323/
+29-1.jpg  Photo by Gundula Vogel on Pexels  https://www.pexels.com/photo/loyal-german-shepherd-dog-resting-outdoors-33159007/
+29-2.jpg  Photo by Manuella Schorchit on Pexels  https://www.pexels.com/photo/close-up-shot-of-a-dog-9580296/
+29.mp4  Video by Maksim Semashko on Pexels  https://www.pexels.com/video/dog-on-footpath-in-forest-13107340/
+30-0.jpg  Photo by Sebastian Coman Travel on Pexels  https://www.pexels.com/photo/photo-of-schnauzer-3655387/
+30-1.jpg  Photo by hiran jay on Pexels  https://www.pexels.com/photo/close-up-of-a-schnauzer-on-a-walk-in-a-park-with-autumnal-trees-16669676/
+30-2.jpg  Photo by Sebastian Coman Travel on Pexels  https://www.pexels.com/photo/black-and-brown-miniature-schnauzer-lying-on-green-grass-field-3631659/
+30.mp4  Video by Los Muertos Crew on Pexels  https://www.pexels.com/video/a-dog-walking-towards-to-its-owner-7616850/
+31-0.jpg  Photo by Erwin Bosman on Pexels  https://www.pexels.com/photo/charming-yorkshire-terrier-puppy-relaxing-indoors-35386961/
+31-1.jpg  Photo by Gundula Vogel on Pexels  https://www.pexels.com/photo/adorable-yorkshire-terrier-in-autumn-leaves-29056473/
+31-2.jpg  Photo by Gundula Vogel on Pexels  https://www.pexels.com/photo/adorable-yorkshire-terrier-walking-on-autumn-leaves-29025331/
+31.mp4  Video by Sayan Lewis on Pexels  https://www.pexels.com/video/dog-20797051/
+32-0.jpg  Photo by Jason Reis on Pexels  https://www.pexels.com/photo/playful-maltese-dog-relaxing-indoors-28946856/
+32-1.jpg  Photo by Doğan Alpaslan Demir on Pexels  https://www.pexels.com/photo/white-maltese-dog-26201109/
+32-2.jpg  Photo by Alina Zahorulko on Pexels  https://www.pexels.com/photo/close-up-of-white-maltese-dog-being-held-31848853/
+32.mp4  Video by Doğan Alpaslan Demir on Pexels  https://www.pexels.com/video/adorable-maltese-dog-relaxing-indoors-34247523/
+33-0.jpg  Photo by lizhnni on Pexels  https://www.pexels.com/photo/close-up-shot-of-chihuahua-8777774/
+33-1.jpg  Photo by Ros NL on Pexels  https://www.pexels.com/photo/chihuahua-dogs-posing-in-studio-setting-34850262/
+33-2.jpg  Photo by Gustavo Denuncio on Pexels  https://www.pexels.com/photo/a-small-dog-with-a-leash-walking-in-the-woods-27858151/
+33.mp4  Video by iddea photo on Pexels  https://www.pexels.com/video/a-small-dog-sitting-on-top-of-a-rock-27658888/
+34-0.jpg  Photo by Dovydas Pranka on Pexels  https://www.pexels.com/photo/close-up-shot-of-a-puppy-13215910/
+34-1.jpg  Photo by Susanne Jutzeler, suju-foto on Pexels  https://www.pexels.com/photo/energetic-cavalier-king-charles-spaniel-running-37054204/
+34-2.jpg  Photo by Dovydas Pranka on Pexels  https://www.pexels.com/photo/close-up-shot-of-a-puppy-13215913/
+34.mp4  Video by Sarah O'Shea on Pexels  https://www.pexels.com/video/king-charles-spaniel-in-a-pet-stroller-outdoors-30939184/
+35-0.jpg  Photo by patrice schoefolt on Pexels  https://www.pexels.com/photo/black-white-and-brown-long-coated-dog-5237333/
+35-1.jpg  Photo by Francis Peeters on Pexels  https://www.pexels.com/photo/australian-shepherd-sitting-on-a-lawn-19486939/
+35-2.jpg  Photo by Valeria Boltneva on Pexels  https://www.pexels.com/photo/australian-shepherd-lying-down-on-road-18201407/
+35.mp4  Video by cottonbro studio on Pexels  https://www.pexels.com/video/dog-playing-a-toy-7117652/
+36-0.jpg  Photo by Helena Lopes on Pexels  https://www.pexels.com/photo/side-view-photo-of-dalmatian-dog-3763313/
+36-1.jpg  Photo by ko tek on Pexels  https://www.pexels.com/photo/a-dog-on-a-leash-7800873/
+36-2.jpg  Photo by Igor Justo on Pexels  https://www.pexels.com/photo/a-black-and-white-dalmatian-dog-10391531/
+36.mp4  Video by cottonbro studio on Pexels  https://www.pexels.com/video/a-dalmatian-dog-is-being-held-by-its-owner-4936277/
+37-0.jpg  Photo by César O'neill on Pexels  https://www.pexels.com/photo/playful-pug-chewing-bone-outdoors-on-grass-31009245/
+37-1.jpg  Photo by Ekam Juneja on Pexels  https://www.pexels.com/photo/pet-pugs-on-grass-field-13827922/
+37-2.jpg  Photo by Ant Armada on Pexels  https://www.pexels.com/photo/sad-puppy-27401425/
+37.mp4  Video by Perro Cacahuate on Pexels  https://www.pexels.com/video/adorable-pug-relaxing-on-cozy-blanket-34668622/
+38-0.jpg  Photo by Dheeraj Singh on Pexels  https://www.pexels.com/photo/adorable-shih-tzu-puppy-with-fluffy-coat-28754149/
+38-1.jpg  Photo by Motilal Rapria on Pexels  https://www.pexels.com/photo/adorable-shih-tzu-puppy-with-red-collar-outdoors-33881453/
+38-2.jpg  Photo by Edyttka Stawiarska on Pexels  https://www.pexels.com/photo/adorable-shih-tzu-puppy-outdoors-on-grass-29128079/
+38.mp4  Video by olga Volkovitskaia on Pexels  https://www.pexels.com/video/adorable-dog-with-autumn-leaf-on-head-28856889/
+39-0.jpg  Photo by Till Daling on Pexels  https://www.pexels.com/photo/cute-white-and-black-alaskan-malamute-dog-12190803/
+39-1.jpg  Photo by Mohan Nannapaneni on Pexels  https://www.pexels.com/photo/alaskan-malamute-lying-in-grass-15735692/
+39-2.jpg  Photo by light wizzi on Pexels  https://www.pexels.com/photo/close-up-photo-of-a-dog-10442598/
+39.mp4  Video by Andrew Kota on Pexels  https://www.pexels.com/video/close-up-of-an-alaskan-malamute-covered-in-snow-6298713/

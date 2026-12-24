@@ -1,3 +1,4 @@
+import {breedCount} from '../src/breedCount.js'
 // Project client data onto an explicit schema. Ownership, revisions, sharing,
 // and image URLs are never taken from the browser's view of a record.
 import {bookURL,sources,topics} from '../src/fiction.js'
@@ -18,7 +19,7 @@ export function validate(r){
   if(kind==='prefs'){
     if(!text(r.name,12,true)||!date(r.since)||r.since>new Date(Date.now()+28800000).toISOString().slice(0,10)||!text(r.letter,1800,true))return
     if(!['white','gold','cat','kitten'].includes(r.face))return
-    if(!unique(r.likes,12)||!r.likes.every(i=>number(i)&&i<12))return
+    if(!unique(r.likes,breedCount)||!r.likes.every(i=>number(i)&&i<breedCount))return
     return {name:r.name,since:r.since,letter:r.letter,face:r.face,likes:r.likes,dateChosen:true,samples:false}
   }
   if(!date(day))return

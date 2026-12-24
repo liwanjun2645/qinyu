@@ -24,7 +24,7 @@ button.primary:active,.welcome .open-button:active,.welcome button.music:active{
 button.soft,.step,.icon{color:var(--blue)}
 button.soft:hover,.icon:hover{background:var(--tint)}
 @media(hover:hover){button.primary:hover,.welcome .open-button:hover{background:#196bd6}}
-@media(hover:none){.moods button:not(.chosen):hover,.icon:not(.step):hover{background:transparent}.moods button:hover svg,.shots button:hover img,.breed button:hover img,.album button:hover img{transform:none}}
+@media(hover:none){.moods button:not(.chosen):hover,.icon:not(.step):hover{background:transparent}.moods button:hover svg,.shots button:hover img,.album button:hover img{transform:none}}
 
 /* The opening letter */
 .welcome:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 64% 53% at 49% 46%,#fffdf88c,transparent 93%),linear-gradient(165deg,#fff9ec36,transparent 45%);z-index:-1}

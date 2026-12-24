@@ -1,3 +1,6 @@
+// src/breedCount.js
+var breedCount = 40;
+
 // src/boards.js
 var categories = [
   [246, "\u5BAB\u6597\u5B85\u6597"],
@@ -74,7 +77,7 @@ function validate(r) {
   if (kind === "prefs") {
     if (!text(r.name, 12, true) || !date(r.since) || r.since > new Date(Date.now() + 288e5).toISOString().slice(0, 10) || !text(r.letter, 1800, true)) return;
     if (!["white", "gold", "cat", "kitten"].includes(r.face)) return;
-    if (!unique(r.likes, 12) || !r.likes.every((i) => number(i) && i < 12)) return;
+    if (!unique(r.likes, breedCount) || !r.likes.every((i) => number(i) && i < breedCount)) return;
     return { name: r.name, since: r.since, letter: r.letter, face: r.face, likes: r.likes, dateChosen: true, samples: false };
   }
   if (!date(day2)) return;

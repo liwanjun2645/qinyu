@@ -7,8 +7,11 @@ export function useIsland(visited=false){
   const page=ref('home'),screen=ref(visited?'island':'gift'),rows=ref([]),notice=ref(''),todayKey=ref(today())
   const modal=ref(''),draft=ref(null),busy=ref(false),problem=ref(''),viewer=ref(null),moodOnly=ref(false),working=ref(''),downloads=ref([])
   const selected=ref(todayKey.value),filter=ref('全部'),type=ref('全部'),state=ref('全部'),view=ref('情侣相册'),search=ref(''),tagText=ref('')
-  const account=useSpace({rows,modal,busy,draft,viewer,problem,working,toast,release,reset(){
-    page.value='home';filter.value='全部';search.value='';tagText.value='';selected.value=today()
+  const account=useSpace({rows,modal,busy,draft,viewer,problem,working,toast,release,reset(entering){
+    // Keep public library links open when a saved login is restored.
+    // Session exit still resets the page and clears all private content.
+    if(!entering||page.value!=='books')page.value='home'
+    filter.value='全部';search.value='';tagText.value='';selected.value=today()
     type.value=state.value='全部';view.value='情侣相册'
   }})
   const member=account.slot

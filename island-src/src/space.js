@@ -33,7 +33,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
   const defaults=computed(()=>slot.value?{...blank('prefs'),id:'prefs'+slot.value,...identities[slot.value-1],likes:[],samples:false,since:'2024-09-23'}:blank('prefs'))
   let version=null,alive=true,seq=0,timer
   const rowIds=new WeakMap(),pictureIds=new WeakMap()
-  function clear(){
+  function clear(entering=false){
     ++seq
     release()
     draft.value=null
@@ -41,7 +41,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
     modal.value=''
     problem.value=''
     working.value=''
-    reset()
+    reset(entering)
     cleanPhotos([])
     rows.value=[]
     people.value=[]
@@ -69,7 +69,7 @@ export function useSpace({rows,modal,busy,draft,viewer,problem,working,toast,rel
     if(data.slot!==slot.value){
       if(slot.value){clear();toast('登录状态已更改，请重新打开个人空间。');return}
       if(!data.slot)return
-      clear()
+      clear(true)
       slot.value=data.slot
     }
     if(!slot.value)return

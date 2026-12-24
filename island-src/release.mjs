@@ -14,12 +14,15 @@ assert(page.includes("connect-src 'self'") && assets(page).length===2)
 await bundle({entryPoints:[join(root,'cloud/wall.js')],bundle:true,platform:'neutral',format:'esm',target:'es2022',outfile:join(build,'_worker.js')})
 await copyFile(join(root,'cloud/_routes.json'),join(build,'_routes.json'))
 const files = (await readdir(build,{recursive:true, withFileTypes:true})).filter(f=>!f.isDirectory())
-const publicFile = /^(?:_worker\.js|_routes\.json|novels\.json|audio\/breeze\.mp3|index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[01]\.jpg|sources\.txt))$/
+const publicFile = /^(?:_worker\.js|_routes\.json|novels\.json|audio\/breeze\.mp3|index\.html|robots\.txt|island\.svg|assets\/index-[\w-]+\.(?:js|css)|assets\/tengwang-[\w-]+\.js|art\/[a-z]+\.(?:svg|webp)|type\/[a-z]+\.(?:ttf|otf|txt)|sample\/(?:[a-z]+\.jpg|sources\.txt)|pets\/(?:\d+-[012]\.jpg|\d+\.mp4|sources\.txt)|assets\/Pets-[\w-]+\.(?:css|js))$/
 async function bundles(dir,html){
   const list=assets(html)
   const main=await readFile(join(dir,list.find(f=>f.endsWith('.js'))),'utf8')
   for(const [,file] of main.matchAll(/import\("\.\/(tengwang-[\w-]+\.js)"\)/g)){
     list.push('assets/'+file)
+  }
+  for(const file of await readdir(join(dir,'assets'))){
+    if(/^Pets-[\w-]+\.(?:js|css)$/.test(file))list.push('assets/'+file)
   }
   return list
 }
@@ -35,7 +38,7 @@ for(const f of files){
   }
 }
 const before=await bundles(dest,old),after=await bundles(build,page)
-assert(after.length===3,'Missing the lazy audio bundle')
+assert(after.length===5,'Missing the lazy audio or pet bundles')
 for(const name of after)assert((await lstat(join(build,name))).isFile())
 await cp(build,dest,{recursive:true})
 // Retire only bundles referenced by the previous generated page.
