@@ -1,5 +1,5 @@
 // src/breedCount.js
-var breedCount = 40;
+var breedCount = 50;
 
 // src/boards.js
 var categories = [

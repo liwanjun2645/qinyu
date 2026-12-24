@@ -2,6 +2,7 @@
 import {computed,ref,shallowRef,watch,onMounted,onBeforeUnmount,nextTick} from 'vue'
 import {PawPrint,Heart,Search,X,SlidersHorizontal,ArrowUpRight,ChevronLeft,ChevronRight,Play,Clapperboard,ArrowLeftRight,Check,Plus,ArrowRight} from 'lucide-vue-next'
 import {pets,hot,quickTags,initialFilters,filterPets,compareRows,flip,photo} from './pets'
+import {priceLabel} from './petPrices'
 import PetStars from './PetStars.vue'
 import PetDetail from './PetDetail.vue'
 import PetFilters from './PetFilters.vue'
@@ -143,7 +144,7 @@ onBeforeUnmount(()=>{
         <img :src="photo(p)" alt=""><strong>{{type==='猫'?'猫咪':'狗狗'}}<ArrowUpRight/></strong><span>{{n}} 个品种</span>
       </button>
     </div>
-    <div class="z-fast"><button v-for="t in quickTags" :key="t" @click="reset({tags:[t]},true)">{{t}}</button></div>
+    <div class="z-fast"><button v-for="t in quickTags" :key="t" :class="{'z-local':t==='本土猫犬'}" @click="reset({tags:[t]},true)">{{t}}</button></div>
     <div class="row z-line"><h2>热门品种</h2><button class="z-link" @click="open('film',hot[0])"><Clapperboard :size="17"/>刷短片</button><button class="end" @click="reset({},true)">全部 {{pets.length}} <ChevronRight :size="16"/></button></div>
   </template>
   <div v-else class="z-summary">
@@ -161,10 +162,11 @@ onBeforeUnmount(()=>{
       <div class="z-cards">
         <article v-for="p in results" :key="p.id" class="z-card">
           <button class="z-main" @click="open('detail',p)">
-            <span class="z-cover"><img :src="photo(p)" :alt="p.name" loading="lazy" :style="{objectPosition:p.position||'center 42%'}"></span>
+            <span class="z-cover"><img :src="photo(p)" :alt="p.name+(p.illustrative?'外形示意':'')" loading="lazy" :style="{objectPosition:p.position||'center 42%'}"><small v-if="p.illustrative" class="z-sample">外形示意</small></span>
             <span class="z-info"><b>{{p.name}}</b><span class="z-en">{{p.en}}</span>
               <span class="z-grade">{{p.size}}<i/>难度 <PetStars :score="p.difficulty"/></span>
               <span class="z-tags"><span v-for="t in p.tags" :key="t">{{t}}</span></span>
+              <span class="z-cost"><span>参考价</span><strong>{{priceLabel(p)}}</strong></span>
             </span>
           </button>
           <button class="z-heart" :aria-label="'收藏'+p.name" :aria-pressed="likes.includes(p.id)" :disabled="busy" @click="toggle(p)"><Heart :size="18" :fill="likes.includes(p.id)?'currentColor':'none'"/></button>
@@ -177,7 +179,7 @@ onBeforeUnmount(()=>{
         <button class="soft" @click="reset({},true)">查看全部</button>
       </div>
       <button v-if="home" class="z-all" @click="reset({},true)">浏览全部 {{pets.length}} 个品种 <ArrowRight :size="16"/></button>
-      <small class="z-note">热门按图鉴推荐顺序展示。难度每颗星代表 2 分，分数越高越需要经验。体型按猫犬分别划分。</small>
+      <small class="z-note">参考价为公开资料中的单只报价，可能与当地现价有差异。点开详情可查看出处和按城市查价。热门按图鉴推荐顺序展示。每颗星代表 2 分，难度越高越需要经验。</small>
     </div>
   </div>
   <button v-if="chosen.length" class="z-float" @click="open('compare')"><span><img v-for="p in comparison" :key="p.id" :src="photo(p)" alt=""></span>去对比 {{chosen.length}}/3 <ArrowRight :size="16"/></button>
@@ -205,7 +207,7 @@ onBeforeUnmount(()=>{
             <td v-for="(v,i) in r.cells" :key="i">{{v??'—'}}</td>
           </tr></tbody></table>
         </div>
-        <small>疾病条目数只统计本页列出的关注项，不能用来推断实际发病率。</small>
+        <small>参考价采用公开资料中的单只报价。疾病条目数只统计本页列出的关注项，不能用来推断实际发病率。</small>
       </div>
     </div>
     <div v-if="top.kind==='picker'" class="z-picker">
@@ -216,7 +218,7 @@ onBeforeUnmount(()=>{
     </div>
     <PetClips v-if="top.kind==='film'" :start="top.p" :sequence="top.sequence" :busy="busy" :likes="likes" @like="toggle" @detail="fromClip" @back="back"/>
     <div v-if="top.kind==='photo'" class="z-full" @touchstart.passive="touch=$event.touches[0].clientX" @touchend.passive="Math.abs(touch-$event.changedTouches[0].clientX)>50&&arrows(touch>$event.changedTouches[0].clientX?1:-1)">
-      <header class="z-head"><button @click="back" aria-label="关闭照片"><X/></button><span>{{top.index+1}} / 3</span></header>
+      <header class="z-head"><button @click="back" aria-label="关闭照片"><X/></button><span v-if="top.p.illustrative">外形示意</span><span>{{top.index+1}} / 3</span></header>
       <img :src="photo(top.p,top.index)" :alt="top.p.name">
       <button class="z-prev" @click="arrows(-1)" aria-label="上一张大图"><ChevronLeft/></button>
       <button class="z-next" @click="arrows(1)" aria-label="下一张大图"><ChevronRight/></button>

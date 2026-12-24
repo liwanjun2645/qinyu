@@ -10,7 +10,7 @@ export function useIsland(visited=false){
   const account=useSpace({rows,modal,busy,draft,viewer,problem,working,toast,release,reset(entering){
     // Keep public library links open when a saved login is restored.
     // Session exit still resets the page and clears all private content.
-    if(!entering||page.value!=='books')page.value='home'
+    if(!entering||!['books','pets'].includes(page.value))page.value='home'
     filter.value='全部';search.value='';tagText.value='';selected.value=today()
     type.value=state.value='全部';view.value='情侣相册'
   }})

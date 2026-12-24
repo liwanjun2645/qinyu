@@ -30,6 +30,7 @@
 .z-kinds span{font-size:.97rem}
 .z-fast{display:flex;gap:10px;margin:16px 0 27px}
 .z-fast button,.z-options button,.z-chosen button{background:white;color:#314f73;border-radius:13px;min-height:40px;padding:0 18px;font-size:.9rem;box-shadow:var(--float)}
+.z-fast .z-local{background:#d8edff;color:#0d589e;font-weight:650}
 .z-line{margin-bottom:15px}
 .z-line h2{font-size:1.3rem}
 .z-line button{font-size:.92rem;color:var(--mute);min-height:36px}
@@ -37,7 +38,12 @@
 .z-cards{display:grid;gap:17px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .z-card{position:relative;overflow:hidden;min-width:0;display:flex;flex-direction:column;transition:box-shadow .25s,transform .25s}
 .z-card .z-main{display:block;width:100%;text-align:left;flex-grow:1;align-content:start}
-.z-cover{display:block;overflow:hidden;background:#e2efff;aspect-ratio:1.16}
+.z-cover{position:relative;display:block;overflow:hidden;background:#e2efff;aspect-ratio:1.16}
+.zoo .z-sample{position:absolute;bottom:9px;left:9px;line-height:1.7;font-size:.67rem;padding:1px 7px;color:white;background:#152c45ab;border-radius:8px;pointer-events:none}
+.z-album .z-sample{bottom:18px;left:12px}
+.z-cost{display:flex;align-items:baseline;column-gap:7px;flex-wrap:wrap;margin-top:10px;font-size:.79rem;color:var(--mute)}
+.z-cost strong,.zoo .z-rate b{font-weight:650;color:#195e9e;font-variant-numeric:tabular-nums}
+.z-cost strong{white-space:nowrap;font-size:.92rem}
 .z-cover img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .36s var(--ease)}
 .z-card .z-info{display:block;padding:13px 15px 12px}
 .z-card b,.z-en{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -137,6 +143,8 @@ body.pet-open{overflow:hidden}
 .z-price .row{margin-bottom:6px;gap:22px}
 .z-paper p,.z-paper li,.z-paper a,.z-copy{font-size:.93rem}
 .z-price p,.z-price a{font-size:.85rem}
+.z-price>a{margin-bottom:6px}
+.z-rate[aria-expanded=true] .z-link svg{transform:rotate(180deg)}
 .z-sections{display:flex;gap:4px;justify-content:space-between;border-bottom:1px solid #eaf0f7;margin-bottom:14px}
 .z-sections button{font-size:.88rem;padding:4px 0 11px;color:var(--mute);border-bottom:3px solid transparent}
 .z-sections button[aria-pressed=true]{color:var(--blue);border-color:#378af5;font-weight:bold}
@@ -225,7 +233,10 @@ body.pet-open{overflow:hidden}
   .z-kinds img{width:61%;object-position:50% 44%}
   .z-kinds button:before{background:linear-gradient(95deg,var(--tone) 40%,transparent 65%)}
   .z-fast{gap:5px;justify-content:space-between;margin:12px 0 15px}
-  .z-fast button{font-size:clamp(.71rem,3.25vw,.91rem);padding-inline:0;flex:1;min-height:37px;white-space:nowrap}
+  .z-fast button{font-size:clamp(.7rem,3.1vw,.91rem);padding-inline:0;flex:1;min-height:39px;white-space:nowrap}
+  .z-fast button:nth-child(2){flex:.84}
+  .z-cost{font-size:.69rem;column-gap:4px;margin-top:8px}
+  .z-cost strong{font-size:clamp(.71rem,3.2vw,.84rem)}
   .z-line{gap:6px;margin-bottom:11px}
   .z-line h2{font-size:1.12rem}
   .z-line button{font-size:.81rem}
@@ -276,6 +287,8 @@ body.pet-open{overflow:hidden}
   .z-title h1 svg{display:none}
   .z-card .z-info,.z-columns .z-card .z-info{padding:8px}
   .z-card .z-grade,.z-columns .z-card .z-grade{font-size:.65rem}
+  .z-cost{font-size:.63rem;column-gap:3px}
+  .z-cost strong{font-size:.67rem}
   .z-search input{font-size:.8rem}
   .z-table table{font-size:.76rem}
 }

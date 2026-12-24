@@ -161,3 +161,43 @@ Photos sized for the web. Video excerpts are resized and muted. Appearance examp
 39-1.jpg  Photo by Mohan Nannapaneni on Pexels  https://www.pexels.com/photo/alaskan-malamute-lying-in-grass-15735692/
 39-2.jpg  Photo by light wizzi on Pexels  https://www.pexels.com/photo/close-up-photo-of-a-dog-10442598/
 39.mp4  Video by Andrew Kota on Pexels  https://www.pexels.com/video/close-up-of-an-alaskan-malamute-covered-in-snow-6298713/
+40-0.jpg  Photo by Willian Justen de Vasconcellos on Pexels  https://www.pexels.com/photo/curious-cat-in-rustic-chinese-market-scene-36522486/
+40-1.jpg  Photo by serkan atay on Pexels  https://www.pexels.com/photo/mackerel-tabby-cat-sunning-himself-18704915/
+40-2.jpg  Photo by Nadiye Odabaşı on Pexels  https://www.pexels.com/photo/mackerel-tabby-cat-sitting-in-the-grass-25254414/
+40.mp4  Video by celal keser on Pexels  https://www.pexels.com/video/close-up-of-relaxed-brown-tabby-cat-outdoors-41744184/
+41-0.jpg  Photo by Diana ✨ on Pexels  https://www.pexels.com/photo/close-up-photo-of-cat-1616471/
+41-1.jpg  Photo by Reem on Pexels  https://www.pexels.com/photo/elegant-white-cat-with-paper-collar-36474573/
+41-2.jpg  Photo by Diana ✨ on Pexels  https://www.pexels.com/photo/close-up-of-white-cat-with-heterochromia-eyes-37341459/
+41.mp4  Video by A R on Pexels  https://www.pexels.com/video/beautiful-white-cat-with-heterochromia-39433017/
+42-0.jpg  Photo by Tinny HU on Pexels  https://www.pexels.com/photo/portrait-of-cute-cat-11471428/
+42-1.jpg  Photo by A. I. on Pexels  https://www.pexels.com/photo/close-up-shot-of-a-calico-cat-sitting-10432487/
+42-2.jpg  Photo by zhang kaiyv on Pexels  https://www.pexels.com/photo/calico-cat-stands-by-stone-sculpture-in-autumn-beijing-3173616/
+42.mp4  Video by Cihan Çimen on Pexels  https://www.pexels.com/video/charming-calico-cat-in-sunlit-alleyway-39428385/
+43-0.jpg  Photo by Arnold Betel on Pexels  https://www.pexels.com/photo/adorable-pekingese-dog-portrait-outdoors-40704174/
+43-1.jpg  Photo by Daniil Kondrashin on Pexels  https://www.pexels.com/photo/adorable-pekingese-dog-portrait-in-urban-setting-12650788/
+43-2.jpg  Photo by Daniil Kondrashin on Pexels  https://www.pexels.com/photo/brown-and-black-long-coat-small-dog-12630577/
+43.mp4  Video by Havvanur Akın on Pexels  https://www.pexels.com/video/smiling-pekingese-dog-in-outdoor-setting-39617687/
+44-0.jpg  Photo by Gökhan Baykal on Pexels  https://www.pexels.com/photo/a-chow-chow-dog-19302900/
+44-1.jpg  Photo by Jonathan Borba on Pexels  https://www.pexels.com/photo/chow-chow-with-fluffy-fur-on-meadow-in-summer-6059477/
+44-2.jpg  Photo by Jr  Satilite  on Pexels  https://www.pexels.com/photo/portrait-of-chow-chow-dog-20137753/
+44.mp4  Video by Anna Bondarenko on Pexels  https://www.pexels.com/video/dogs-playing-on-snow-in-garden-10871104/
+45-0.jpg  Photo by Ivan on Pexels  https://www.pexels.com/photo/adorable-dog-lying-on-green-meadow-5205386/
+45-1.jpg  Photo by Thierry Rossier on Pexels  https://www.pexels.com/photo/a-gray-shar-pei-dog-16353650/
+45-2.jpg  Photo by Duc Anh Nguyen on Pexels  https://www.pexels.com/photo/brown-short-coated-dog-sitting-on-floor-8147113/
+45.mp4  Video by Thierry Rossier on Pexels  https://www.pexels.com/video/chiot-de-race-shar-pei-qui-s-amuse-25637260/
+46-0.jpg  Photo by Veronika Andrews on Pexels  https://www.pexels.com/photo/close-up-of-a-chinese-crested-dog-outdoors-33063708/
+46-1.jpg  Photo by Erwin Bosman on Pexels  https://www.pexels.com/photo/hairless-chinese-crested-dog-walking-outdoors-34624184/
+46-2.jpg  Photo by Mladen Šćekić on Pexels  https://www.pexels.com/photo/shallow-focus-photo-of-two-chinese-crested-dogs-5029644/
+46.mp4  Video by Moises  Caro | Photographer  on Pexels  https://www.pexels.com/video/charming-chinese-crested-dog-indoors-28950305/
+47-0.jpg  Photo by Francesco  Altamura on Pexels  https://www.pexels.com/photo/majestic-black-tibetan-mastiff-portrait-outdoors-31083462/
+47-1.jpg  Photo by zeng jinwen on Pexels  https://www.pexels.com/photo/tibetan-mastiff-barking-through-rustic-wooden-fence-35292651/
+47-2.jpg  Photo by Sergei Starostin on Pexels  https://www.pexels.com/photo/dogs-in-winter-27134067/
+47.mp4  Video by celal keser on Pexels  https://www.pexels.com/video/gentle-dog-chews-bread-outdoors-in-nature-39564504/
+48-0.jpg  Photo by Alexas Fotos on Pexels  https://www.pexels.com/photo/a-cute-furry-dog-lying-on-green-grass-12875518/
+48-1.jpg  Photo by Alexas Fotos on Pexels  https://www.pexels.com/photo/cute-brown-lhasa-apso-dog-10594183/
+48-2.jpg  Photo by Alexas Fotos on Pexels  https://www.pexels.com/photo/close-up-shot-of-lhasa-apso-dog-on-the-ground-10594185/
+48.mp4  Video by Sam Lion on Pexels  https://www.pexels.com/video/kid-petting-a-dog-5730253/
+49-0.jpg  Photo by Salman Saqib on Pexels  https://www.pexels.com/photo/dog-lying-down-with-puppies-17249150/
+49-1.jpg  Photo by zi Wa on Pexels  https://www.pexels.com/photo/photo-of-dog-on-grassland-13916079/
+49-2.jpg  Photo by zhang kaiyv on Pexels  https://www.pexels.com/photo/cute-dog-on-a-alley-near-a-bicycle-5067334/
+49.mp4  Video by Ankit Rainloure on Pexels  https://www.pexels.com/video/brown-dog-walking-in-lush-green-field-outdoors-34829819/

@@ -1,7 +1,7 @@
 // Stable IDs 0–11 preserve earlier collections. Append new breeds, never reorder.
-// Scores use the order in petMetrics. For dogs use twice AKC's 1–5 ratings,
+// Scores use the order in petMetrics. For AKC profiles use twice AKC's 1–5 ratings,
 // except friendliness = affection with family + openness to strangers.
-// Cats and care difficulty are editorial estimates. sort_weight is curated.
+// Cats, local populations without AKC data and care difficulty are editorial estimates. sort_weight is curated.
 export const breeds=[
   {
     "id": 0,
@@ -15,7 +15,7 @@ export const breeds=[
     "weight": "4.5–9",
     "life": "12–17",
     "difficulty": 4,
-    "sort_weight": 100,
+    "sort_weight": 102,
     "tags": [
       "温柔",
       "跟人",
@@ -329,7 +329,7 @@ export const breeds=[
     "weight": "24.9–34",
     "life": "10–12",
     "difficulty": 4,
-    "sort_weight": 99,
+    "sort_weight": 101,
     "tags": [
       "亲人",
       "爱衔取",
@@ -1567,5 +1567,412 @@ export const breeds=[
       "肘关节发育不良",
       "遗传性多发性神经病"
     ]
+  },
+  {
+    "id": 40,
+    "cat": true,
+    "name": "狸花猫",
+    "en": "Chinese Li Hua",
+    "aliases": "中国狸花猫 中华狸花猫 狸花 狸猫 中华田园猫 狸花狸 lihua lihuamao dragonli",
+    "slug": "li-hua",
+    "origin": "中国",
+    "size": "中型",
+    "weight": "3.4–5.6",
+    "life": "10–15",
+    "difficulty": 4,
+    "sort_weight": 100,
+    "tags": [
+      "虎斑",
+      "短毛",
+      "爱探索"
+    ],
+    "scores": [
+      7,
+      8,
+      5,
+      3,
+      6,
+      7,
+      8
+    ],
+    "apartment": true,
+    "about": "一身细密的条纹，让它在草木的光影里很容易藏起来。这里介绍中国本土的狸花猫。日常所说的狸花也常指斑纹，单凭花纹不能认定血统。",
+    "personality": "不少狸花猫喜欢追逐、观察和自己巡查领地。愿意蹭人时可以轻轻回应，陌生环境里让它先躲一躲。",
+    "look": "常见棕灰底色配深色鱼骨纹，额头可见 M 形纹路，尾巴有环纹。体态结实，毛短而贴身。",
+    "care": "每天安排几轮逗猫棒游戏，最后让它成功扑到玩具。封好门窗和阳台，给它一个能眺望窗外的高处。",
+    "food": "可把少量主粮放进益智漏食器，满足寻找猎物的兴趣。不要让它捕食野鼠。",
+    "risks": [
+      "牙周病",
+      "肥胖症",
+      "寄生虫感染"
+    ],
+    "illustrative": true,
+    "profile": "https://www.xiaokeai.com/cat/234.html",
+    "profileName": "小可爱宠物网 · 中国狸花猫",
+    "mediaNote": "照片与短片展示相近的虎斑外观，无法核验个体血统。"
+  },
+  {
+    "id": 41,
+    "cat": true,
+    "name": "临清狮子猫",
+    "en": "Linqing Lion Cat",
+    "aliases": "山东狮子猫 山东狮猫 临清狮猫 狮子猫 临清猫 山东临清狮子猫 中华田园猫 linqing shandonglioncat",
+    "slug": "linqing-lion-cat",
+    "origin": "中国山东临清",
+    "size": "大型",
+    "weight": "5–8",
+    "life": "10–20",
+    "difficulty": 6,
+    "sort_weight": 99,
+    "tags": [
+      "长毛",
+      "颈毛丰厚",
+      "安静"
+    ],
+    "scores": [
+      8,
+      5,
+      7,
+      8,
+      5,
+      7,
+      6
+    ],
+    "apartment": true,
+    "about": "名字来自山东临清。脖颈周围蓬松的长毛很像小狮子的鬃毛，走起路来，尾巴像一把轻轻晃动的羽毛扇。",
+    "personality": "有些个体喜欢安静地待在熟人身边。换环境时准备藏身处，等它主动靠近，再慢慢建立梳毛习惯。",
+    "look": "白色长毛较为人熟悉，也有其他毛色。双眼可同色或异色，俗称“鸳鸯眼”的异色瞳并非必备特征。",
+    "care": "每天分区梳理耳后、腋下和尾根。白毛猫如果对声音反应弱，可咨询兽医做听力检查，不能凭眼睛颜色判定听力。",
+    "food": "用适口的全价湿粮增加水分摄入。频繁呕吐或吐毛球时请先排查原因。",
+    "risks": [
+      "毛球相关胃肠问题",
+      "牙周病",
+      "先天性耳聋（部分白猫）"
+    ],
+    "illustrative": true,
+    "profile": "https://www.xiaokeai.com/cat/237.html",
+    "profileName": "小可爱宠物网 · 山东狮子猫",
+    "mediaNote": "照片与短片用于观察白毛、眼色及毛量差异，未核实为临清血系。"
+  },
+  {
+    "id": 42,
+    "cat": true,
+    "name": "四川简州猫",
+    "en": "Jianzhou Cat",
+    "aliases": "简州猫 简阳猫 四川猫 简州 四川简阳猫 中华田园猫 jianzhou sichuanjianzhoucat",
+    "slug": "jianzhou",
+    "origin": "中国四川简阳",
+    "size": "中型",
+    "weight": "公猫约4–5",
+    "life": "13–17",
+    "difficulty": 5,
+    "sort_weight": 83,
+    "tags": [
+      "敏捷",
+      "结实",
+      "爱攀爬"
+    ],
+    "scores": [
+      6,
+      8,
+      5,
+      3,
+      6,
+      6,
+      8
+    ],
+    "apartment": true,
+    "about": "名字中的简州是四川简阳的旧称。当地家猫过去因善捕鼠而受到重视。地方群体的外观差异很大，缺少统一的体重和寿命统计。",
+    "personality": "常被描述为动作敏捷、好奇心强。喜欢追逐的个体适合用藏食和互动游戏消耗精力。",
+    "look": "常见体格结实、四肢有力的个体，毛色多样。三花、橘色和黑白相间的“奶牛”都是花色，不能用来判定具体品种。",
+    "care": "设置牢固的攀爬架和可躲藏的纸箱，定期驱虫。生活在院子附近也要留意鼠药和交通风险。",
+    "food": "分几处藏少量主粮让它找，找到后再提供下一份，避免自由采食造成体重增加。",
+    "risks": [
+      "肥胖症",
+      "寄生虫感染",
+      "牙周病"
+    ],
+    "illustrative": true,
+    "profile": "https://www.chongwunet.com/cwm/jzmao",
+    "profileName": "多多宠物网 · 简州猫",
+    "mediaNote": "照片与短片展示家猫常见花色，未核实为简州血系。",
+    "weightRef": "https://www.chongwunet.com/cwm/jzmao/wd/80512",
+    "lifeRef": "https://www.petmd.com/cat/care/how-long-do-cats-live"
+  },
+  {
+    "id": 43,
+    "cat": false,
+    "name": "北京犬",
+    "en": "Pekingese",
+    "aliases": "京巴 京巴犬 京巴狗 北京狗 狮子狗 北京狮子犬 peking jingba",
+    "slug": "pekingese",
+    "origin": "中国北京",
+    "size": "小型",
+    "weight": "≤6.4",
+    "life": "12–14",
+    "difficulty": 7,
+    "sort_weight": 88,
+    "tags": [
+      "长毛",
+      "忠诚",
+      "有主见"
+    ],
+    "scores": [
+      8,
+      6,
+      6,
+      6,
+      6,
+      6,
+      2
+    ],
+    "apartment": true,
+    "about": "这种小型伴侣犬与中国宫廷有很深的渊源。它前躯宽、后躯稍收，走起路来常带点从容的摇摆。",
+    "personality": "和家人熟悉后很亲近，但也常有自己的主意。用短时间的奖励训练引导它，比反复发指令更有效。",
+    "look": "宽头、短吻，耳边有长饰毛。颈肩一圈毛尤其丰富，尾巴向背上弯起。",
+    "care": "每天检查眼睛、面部褶皱并梳毛。短鼻犬怕热，避开高温时段，使用胸背带，若静息时呼吸费力要就医。",
+    "food": "试用容易够到食物的浅碗，少量分餐，定期检查牙齿。",
+    "risks": [
+      "短头阻塞性气道综合征",
+      "角膜损伤"
+    ]
+  },
+  {
+    "id": 44,
+    "cat": false,
+    "name": "松狮犬",
+    "en": "Chow Chow",
+    "aliases": "松狮 熊狮犬 毛毛狗 songshi",
+    "slug": "chow-chow",
+    "origin": "中国",
+    "size": "中型",
+    "weight": "20.4–31.8",
+    "life": "8–12",
+    "difficulty": 8,
+    "sort_weight": 92,
+    "tags": [
+      "独立",
+      "双层毛",
+      "沉稳"
+    ],
+    "scores": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      2
+    ],
+    "apartment": false,
+    "about": "松狮是源自中国的古老犬种，过去曾协助看护、狩猎和拉运。看上去圆滚滚的身形下，是很结实的骨架。",
+    "personality": "通常对家人忠诚，对陌生人比较克制。幼年就应循序渐进地适应不同的人、环境和身体检查。",
+    "look": "常见蓝黑色舌头、直立小耳和卷背尾。有粗毛与光毛两种，毛色并不限于红棕色。",
+    "care": "分层梳到毛根，洗澡后吹透底毛。夏天避开热路面，注意眼睑是否摩擦角膜。",
+    "food": "根据运动量称量每日口粮，定期用手检查肋骨和腰线。",
+    "risks": [
+      "髋关节发育不良",
+      "肘关节发育不良",
+      "眼睑内翻"
+    ]
+  },
+  {
+    "id": 45,
+    "cat": false,
+    "name": "中国沙皮犬",
+    "en": "Chinese Shar-Pei",
+    "aliases": "沙皮 沙皮狗 沙皮犬 广东沙皮 大沥犬 shapi sharpei",
+    "slug": "chinese-shar-pei",
+    "origin": "中国广东",
+    "size": "中型",
+    "weight": "20.4–27.2",
+    "life": "8–12",
+    "difficulty": 8,
+    "sort_weight": 84,
+    "tags": [
+      "短硬毛",
+      "警觉",
+      "独立"
+    ],
+    "scores": [
+      7,
+      6,
+      6,
+      2,
+      6,
+      6,
+      6
+    ],
+    "apartment": false,
+    "about": "“沙皮”形容毛发短硬、摸起来有沙粒般的触感。这种犬与广东大沥一带有密切联系，曾用来看家和守护农庄。",
+    "personality": "对家人亲近，对陌生环境可能保持警觉。建议从小练习温和地接受耳朵、爪子和皮肤检查。",
+    "look": "口鼻宽厚，小耳向前折，幼犬往往比成犬褶皱多。褶皱越多并不代表越健康。",
+    "care": "定期检查皮肤皱褶和耳道，清洁后保持干爽。反复发热、关节肿胀或持续眯眼要及时就诊。",
+    "food": "持续瘙痒并不能直接推断为食物过敏，先请兽医排查，再决定是否调整饮食。",
+    "risks": [
+      "眼睑内翻",
+      "皮肤炎症",
+      "家族性沙皮犬热"
+    ]
+  },
+  {
+    "id": 46,
+    "cat": false,
+    "name": "中国冠毛犬",
+    "en": "Chinese Crested",
+    "aliases": "冠毛犬 中国无毛犬 粉扑犬 guanmao",
+    "slug": "chinese-crested",
+    "origin": "中国（早期源流有争议）",
+    "size": "小型",
+    "weight": "3.6–5.4",
+    "life": "13–18",
+    "difficulty": 6,
+    "sort_weight": 80,
+    "tags": [
+      "亲人",
+      "小巧",
+      "爱互动"
+    ],
+    "scores": [
+      8,
+      6,
+      2,
+      4,
+      8,
+      6,
+      6
+    ],
+    "apartment": true,
+    "about": "这种小型犬与中国航海者的故事相连，更早的起源仍有争议。同一窝里可能既有无毛型，也有全身披毛的粉扑型。",
+    "personality": "许多个体很喜欢与家人互动。可从短暂离开房间开始练习独处，回家后安排寻物小游戏。",
+    "look": "无毛型的头顶、脚部和尾端有明显饰毛，粉扑型则有柔软的全身被毛。",
+    "care": "无毛型应避免暴晒、受凉和刺激性洗剂，粉扑型需经常梳毛。两种都要从小练习刷牙。",
+    "food": "根据实际牙齿状况选颗粒大小或适当软化主粮，不用啃硬骨磨牙。",
+    "risks": [
+      "髌骨脱位",
+      "进行性视网膜萎缩",
+      "牙周病"
+    ]
+  },
+  {
+    "id": 47,
+    "cat": false,
+    "name": "藏獒",
+    "en": "Tibetan Mastiff",
+    "aliases": "西藏獒犬 藏獒犬 西藏獒 zangao",
+    "slug": "tibetan-mastiff",
+    "origin": "中国青藏高原",
+    "size": "大型",
+    "weight": "31.8–68",
+    "life": "10–12",
+    "difficulty": 10,
+    "sort_weight": 73,
+    "tags": [
+      "大型",
+      "护卫",
+      "警觉"
+    ],
+    "scores": [
+      5,
+      6,
+      8,
+      6,
+      6,
+      6,
+      6
+    ],
+    "apartment": false,
+    "about": "藏獒源于青藏高原一带，长期承担守护家园、牲畜的工作。成犬体形和力量差异很大，需要有经验的照护者。",
+    "personality": "独立且领地意识强，夜间可能格外警觉。需要专业社会化训练和安全管理，儿童不得单独接触。",
+    "look": "头部宽厚，骨量充足。冬季底毛丰厚，颈肩部的饰毛常比身体其他部位更显眼。",
+    "care": "先核对当地禁限养规定。需要安全围栏、可靠牵引和凉爽的生活环境，换毛期分层梳理。",
+    "food": "幼犬用大型犬生长期全价粮，不追求快速增重。成年后分餐，避免进食前后剧烈运动。",
+    "risks": [
+      "髋关节发育不良",
+      "肘关节发育不良",
+      "甲状腺功能减退"
+    ]
+  },
+  {
+    "id": 48,
+    "cat": false,
+    "name": "拉萨犬",
+    "en": "Lhasa Apso",
+    "aliases": "拉萨狮子犬 西藏狮子犬 拉萨狮子狗 lasa lhasa",
+    "slug": "lhasa-apso",
+    "origin": "中国西藏",
+    "size": "小型",
+    "weight": "5.4–8.2",
+    "life": "12–15",
+    "difficulty": 6,
+    "sort_weight": 78,
+    "tags": [
+      "长毛",
+      "敏锐",
+      "有主见"
+    ],
+    "scores": [
+      8,
+      6,
+      2,
+      6,
+      6,
+      6,
+      6
+    ],
+    "apartment": true,
+    "about": "拉萨犬在西藏的住所和寺院里曾承担警戒工作。它对门外的小动静很敏感，体形虽然小，存在感却很强。",
+    "personality": "对熟人常很活泼，对陌生人会先观察。可把门铃声和回到垫子上等待的训练结合起来。",
+    "look": "披毛长而垂顺，背上常有自然中分线。面部有长须，尾巴向背上卷起。",
+    "care": "长毛需每天梳开，特别留意耳后和腿侧。保持眼周清洁，发现持续红眼或分泌物增多应就诊。",
+    "food": "用合适大小的食碗，饭后擦干嘴边长毛，观察咀嚼和口腔状态。",
+    "risks": [
+      "干眼症",
+      "髌骨脱位",
+      "肾发育不良"
+    ]
+  },
+  {
+    "id": 49,
+    "cat": false,
+    "name": "中华田园犬",
+    "en": "Chinese Rural Dog",
+    "aliases": "田园犬 中华田园狗 土狗 大黄 黄狗 柴狗 中国田园犬 tianyuanquan chinesenativedog",
+    "slug": "chinese-rural-dog",
+    "origin": "中国各地",
+    "size": "中型",
+    "weight": "约10–30",
+    "life": "12–20",
+    "difficulty": 5,
+    "sort_weight": 86,
+    "tags": [
+      "多样",
+      "警觉",
+      "爱探索"
+    ],
+    "scores": [
+      7,
+      7,
+      6,
+      3,
+      7,
+      6,
+      6
+    ],
+    "apartment": false,
+    "about": "这是对中国各地多种本土家犬的统称。不同地域的犬只在体形、毛色和行为上差异很大，页面以常见中型个体作示例。",
+    "personality": "有的热情外向，有的谨慎慢热。可以先在熟悉环境里练习牵引和召回，再逐步接触不同的声音与人群。",
+    "look": "耳朵有直立、半立或下垂等不同形态，毛色既有黄色也有黑、白和花色。没有统一的外观标准。",
+    "care": "办好当地要求的登记，按兽医建议接种疫苗和驱虫。外出牵绳，避免散养走失或接触有害食物。",
+    "food": "成年体形跨度大，按体况和活动量选择全价犬粮。不要用含盐剩饭和骨头作为日常主食。",
+    "risks": [
+      "牙周病",
+      "寄生虫感染",
+      "肥胖症"
+    ],
+    "illustrative": true,
+    "profile": "https://www.chongwunet.com/cwg/zhtyq",
+    "profileName": "多多宠物网 · 中华田园犬",
+    "mediaNote": "照片与短片为家犬外形示意，不能据此判断具体地方犬系。"
   }
 ]

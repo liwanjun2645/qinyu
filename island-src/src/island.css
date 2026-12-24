@@ -182,6 +182,16 @@ button.tick-wish span{transition:background-color .15s,border-color .15s}
  .hero:before{width:80%}
  .hero h1{max-width:55%}
 }
+@media(min-width:761px) and (max-width:1230px){
+ .topbar nav{gap:clamp(11px,1.6vw,20px)}
+ .topbar .wordmark span{display:none}
+ .topbar .trial-chip{margin-left:10px}
+}
+@media(min-width:761px) and (max-width:980px){
+ .topbar nav button span{display:none}
+ .topbar nav button em{display:block}
+ .topbar nav button{gap:4px}
+}
 @media(max-width:760px){
  :root{--space:18px;--gap:16px;--radius:24px;--bar:64px;--outer:clamp(15px,4.55vw,24px)}
  .wrap{width:calc(100% - var(--outer)*2)}
@@ -196,7 +206,7 @@ button.tick-wish span{transition:background-color .15s,border-color .15s}
   background:#fffffff5;box-shadow:0 9px 34px #1d3b651f,0 1px 6px #2c477711,inset 0 1px 1px #fff
  }
  nav:before{
-  content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / 5);border-radius:32px;
+  content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / var(--tab-count));border-radius:32px;
   background:linear-gradient(145deg,#d9eeff,#e6f1ff);
   transform:translateX(calc(100% * var(--tab-index)));transition:transform .34s var(--spring)
  }

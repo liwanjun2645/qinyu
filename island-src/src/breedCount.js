@@ -1,1 +1,1 @@
-export const breedCount=40
+export const breedCount=50

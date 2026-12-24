@@ -1,18 +1,22 @@
 import {expect,test} from 'vitest'
 import {readFileSync} from 'node:fs'
+import {priceLabel,priceFor} from '../src/petPrices'
 import {breedCount} from '../src/breedCount'
 import {pets,hot,quickTags,metricNames,compareRows,difficulty,filterPets,initialFilters,priceQuery,source} from '../src/pets'
 
 test('保留收藏编号，资料、参考来源和七项属性完整',()=>{
   expect(pets.length).toBe(breedCount)
-  expect(pets.filter(p=>p.cat)).toHaveLength(14)
-  expect(pets.filter(p=>!p.cat)).toHaveLength(26)
+  expect(pets.filter(p=>p.cat)).toHaveLength(17)
+  expect(pets.filter(p=>!p.cat)).toHaveLength(33)
   expect(pets.slice(0,12).map(p=>p.name)).toEqual('布偶猫 英国短毛猫 暹罗猫 缅因猫 波斯猫 孟加拉豹猫 柴犬 彭布罗克威尔士柯基犬 金毛寻回犬 萨摩耶犬 博美犬 比格犬'.split(' '))
-  expect(hot.slice(0,8).map(p=>p.id)).toEqual([0,8,1,7,6,9,3,22])
+  expect(hot.slice(0,8).map(p=>p.id)).toEqual([0,8,40,41,1,7,6,9])
   pets.forEach((p,i)=>{
     expect(p.id).toBe(i)
     for(const field of ['name','en','aliases','origin','size','weight','life','about','look','personality','care','food','risks'])expect(p[field].length).toBeGreaterThan(0)
-    expect(source(p)).toContain(p.cat?'https://cfa.org/breed/':'https://www.akc.org/dog-breeds/')
+    if(p.profile){
+      expect(['www.xiaokeai.com','www.chongwunet.com']).toContain(new URL(source(p)).hostname)
+      expect(p.profileName).toBeTruthy()
+    }else expect(source(p)).toContain(p.cat?'https://cfa.org/breed/':'https://www.akc.org/dog-breeds/')
     expect(metricNames(p)[6]).toBe(p.cat?'独立程度':'吠叫程度')
     expect(new Set(p.tags).size).toBe(3)
     expect(p.scores).toHaveLength(7)
@@ -43,7 +47,7 @@ test('中英文与别名可联想，非连续字母也能匹配',()=>{
     expect(find(q).map(p=>p.id)).toContain(id)
   }
   expect(find('无此品种')).toEqual([])
-  expect(priceQuery(pets[0])).toContain('中国大陆')
+  expect(priceQuery(pets[0])).toBe('布偶猫 幼猫 近期 价格 人民币')
   expect(priceQuery(pets[8],'杭州')).toContain('杭州 金毛寻回犬')
 })
 
@@ -58,13 +62,42 @@ test('多选体型取并集，特征取交集，难度和掉毛区间可叠加�
   expect(find('',{},'新手友好')).toEqual([...hot].sort((a,b)=>a.difficulty-b.difficulty))
 })
 
-test('跨物种对比区分专属属性、差异和待查价格',()=>{
+test('跨物种对比区分专属属性、差异和参考价',()=>{
   const rows=compareRows([pets[0],pets[8],pets[1]])
   const row=n=>rows.find(r=>r.name===n)
-  expect(row('大陆价格')).toMatchObject({cells:['待查','待查','待查'],diff:false})
+  expect(row('参考价')).toMatchObject({cells:['2,000–10,000 元','800–3,000 元','1,500–5,000 元'],diff:true})
   expect(row('独立程度').cells[1]).toBeNull()
   expect(row('吠叫程度').cells).toEqual([null,pets[8].scores[6],null])
   expect(row('掉毛程度').diff).toBe(true)
   expect(row('疾病条目数').cells[0]).toBe(pets[0].risks.length)
   expect(compareRows(pets.slice(0,2)).some(r=>r.name==='吠叫程度')).toBe(false)
+})
+
+test('本土猫犬分类、地域别称和外形示意声明',()=>{
+  const local=find('',{tags:['本土猫犬']})
+  expect(local).toHaveLength(12)
+  expect(local.every(p=>p.origin.startsWith('中国'))).toBe(true)
+  expect(find('本土猫').map(p=>p.id)).toEqual([40,41,42])
+  expect(find('本土犬')).toEqual(local.filter(p=>!p.cat))
+  for(const [q,id] of [['临清狮猫',41],['山东狮子猫',41],['中华田园猫',40],['简州猫',42],['京巴',43],['土狗',49]]){
+    expect(find(q).map(p=>p.id)).toContain(id)
+  }
+  for(const id of [40,41,42,49]){
+    expect(pets[id].illustrative).toBe(true)
+    expect(pets[id].mediaNote).toBeTruthy()
+  }
+  expect(pets[42].lifeRef).toBeTruthy()
+  expect(pets[42].weightRef).toBeTruthy()
+})
+
+test('每条人民币区间都能核对原报价，缺资料时保持待查',()=>{
+  for(const p of pets){
+    const {min,max,url}=p.price
+    expect(Number.isInteger(min)&&Number.isInteger(max)&&min>0&&min<max).toBe(true)
+    expect(new URL(url).protocol).toBe('https:')
+    expect(['www.xiaokeai.com','www.chongwunet.com','www.boqii.com']).toContain(new URL(url).hostname)
+    expect(priceLabel(p)).toMatch(/^[0-9,]+–[0-9,]+ 元$/)
+    expect(compareRows([p]).find(r=>r.name==='参考价').cells).toEqual([priceLabel(p)])
+  }
+  expect(priceLabel({price:priceFor(breedCount)})).toBe('待查')
 })

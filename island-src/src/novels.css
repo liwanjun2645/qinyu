@@ -12,8 +12,6 @@
  .dashboard:has(.novel-link) .latest{grid-row:1 / span 7}
  .dashboard:has(.novel-link):has(.plan-links) .latest{grid-row:1 / span 8}
 }
-.view-books .library-tabs:before{width:calc((100% - 8px) / 3)}
-.library-tabs.third:before{transform:translateX(200%)}
 .novels{scroll-margin-top:12px}
 .novel-banner{padding:18px 6%;min-height:145px}
 .novel-banner img{height:95%;right:2%}

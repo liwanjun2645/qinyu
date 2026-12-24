@@ -59,7 +59,7 @@ onBeforeUnmount(()=>{
       <button v-if="items.length>1" @click="shift(1)" aria-label="下一条短片"><ChevronDown/></button>
     </div>
     <button class="z-caption" @click="emit('detail',pet)">
-      <img :src="photo(pet)" alt=""><span><b>{{pet.name}} <ChevronRight :size="18"/></b>{{pet.tags.join(' · ')}}</span>
+      <img :src="photo(pet)" alt=""><span><b>{{pet.name}} <ChevronRight :size="18"/></b>{{pet.illustrative?'外形示意 · ':''}}{{pet.tags.join(' · ')}}</span>
     </button>
     <div class="z-track"><span :style="{transform:'scaleX('+progress+')'}"/></div>
   </div>

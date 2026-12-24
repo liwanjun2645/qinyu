@@ -51,14 +51,14 @@ watch(slot,v=>{
   if(screen.value==='archive')enter()
   const reading=v&&section.value==='小说推荐'
   note.value='';studio.value=null
-  if(!v||section.value!=='猫狗图鉴')section.value='兴趣收藏'
+  section.value='兴趣收藏'
   if(reading)nextTick(()=>jump('novels'))
 })
 import {useMusic} from './music'
 const music=useMusic()
 const {playing,unavailable,toggle}=music
 provide('music',music)
-const nav=[['home','首页','首页',House],['diary','生活记录','记录',Images],['books','兴趣收藏','收藏',BookHeart],['story','我们的故事','我们',Heart],['calendar','纪念日历','日历',CalendarDays]]
+const nav=[['home','首页','首页',House],['diary','生活记录','记录',Images],['books','兴趣收藏','收藏',BookHeart],['story','我们的故事','我们',Heart],['calendar','纪念日历','日历',CalendarDays],['pets','猫狗图鉴','图鉴',PawPrint]]
 function restart(){
   if(!confirm('重新拆信会清空本次体验记录，音乐相册会保留。确定继续吗？'))return
   welcome.restart()
@@ -72,8 +72,8 @@ const section=ref('兴趣收藏')
 const preferences=computed(()=>prefs.value.likes||[])
 function jump(dest){
   if(busy.value)return
-  section.value=dest==='pets'?'猫狗图鉴':dest==='novels'?'小说推荐':'兴趣收藏'
-  go(['pets','novels'].includes(dest)?'books':dest)
+  section.value=dest==='novels'?'小说推荐':'兴趣收藏'
+  go(dest==='novels'?'books':dest)
 }
 const taste=computed(()=>rows.value.find(r=>r.kind==='taste'))
 function openShelf(){
@@ -102,15 +102,20 @@ function toggleTag(t){
   else addTag(t)
 }
 function createForPage(){if(page.value==='calendar')newEvent();else if(page.value==='books')newBook();else newEntry(page.value==='story')}
-const isPets=computed(()=>page.value==='books'&&section.value==='猫狗图鉴')
+const isPets=computed(()=>page.value==='pets')
 watch(isPets,on=>{
-  if(on)return
   const url=new URL(location.href)
+  if(on){
+    url.searchParams.delete('novels')
+    if(!url.searchParams.has('pet'))url.searchParams.set('pets','1')
+    history.replaceState(history.state,'',url)
+    return
+  }
   if(url.searchParams.has('pet')||url.searchParams.has('pets')){
     url.searchParams.delete('pet');url.searchParams.delete('pets')
     history.replaceState(history.state,'',url)
   }
-})
+},{immediate:true})
 const isNovels=computed(()=>page.value==='books'&&section.value==='小说推荐')
 const isForm=computed(()=>['entry','book','event','prefs'].includes(modal.value))
 const activePhoto=computed(()=>viewer.value?.r.photos[viewer.value.i])
@@ -188,7 +193,7 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
   <header class="topbar" :class="{scrolled,light}">
     <div class="wrap row">
       <button class="wordmark" @click="jump('home')" aria-label="晴屿首页"><img src="/island.svg" alt=""><b>晴屿</b><span>Her Little Island</span></button>
-      <nav aria-label="小岛导航" :style="{'--tab-index':tab}">
+      <nav aria-label="小岛导航" :style="{'--tab-index':tab,'--tab-count':nav.length}">
         <button v-for="[id,label,short,icon] in nav" :key="id" :aria-label="label" :aria-current="page===id?'page':undefined" :class="{active:page===id}" @click="jump(id)"><component :is="icon" :size="20" :stroke-width="page===id?2.15:1.85"/><span>{{label}}</span><em>{{short}}</em></button>
       </nav>
       <button class="trial-chip end" @click="personal">{{slot?'个人空间':'体验版'}}</button>
@@ -282,10 +287,10 @@ onBeforeUnmount(()=>window.removeEventListener('popstate',restoreLocation))
         </div>
         <div v-if="!journals.length" class="panel empty"><NotebookPen/>{{filter==='收藏'?'打开一张照片，点爱心收藏。':filter==='灵感'?'写记录时添加照片，就能记下修图灵感。':'还没有符合条件的记录。'}}<button class="soft" @click="filter==='心情'?mood():newEntry()">{{filter==='心情'?'记录心情':'记录生活'}}</button></div>
       </template>
+      <Pets v-if="isPets" :likes="preferences" :busy="busy||checking" :notice="notice" :initial="petLink" @opened="petLink=undefined" @change="like"/>
       <template v-if="page==='books'">
-        <div class="tabs library-tabs" :class="{second:isNovels,third:isPets}"><button v-for="s in ['兴趣收藏','小说推荐','猫狗图鉴']" :disabled="busy" :class="{active:section===s}" :aria-pressed="section===s" @click="section=s" :key="s">{{s}}</button></div>
+        <div class="tabs library-tabs" :class="{second:isNovels}"><button v-for="s in ['兴趣收藏','小说推荐']" :disabled="busy" :class="{active:section===s}" :aria-pressed="section===s" @click="section=s" :key="s">{{s}}</button></div>
         <Novels v-if="isNovels" :books="books" :saved="taste" :slot="slot" :busy="busy||checking" :day="todayKey" :persist="quick" @login="openSpace"/>
-        <Pets v-else-if="isPets" :likes="preferences" :busy="busy||checking" :notice="notice" :initial="petLink" @opened="petLink=undefined" @change="like"/>
         <template v-else>
           <div class="row tools">
             <div class="chips"><button v-for="t in ['全部',...types]" :key="t" :class="{chosen:t===type}" @click="type=t">{{t}}</button></div>
